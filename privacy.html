@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linya — Privacy Policy</title>
+<style>
+  :root{
+    --paper:#F1EFEB; --ink:#16181D; --dim:#5F636B; --rule:#DFDBD4;
+    --accent:#D9531F; --raise:#FBFAF8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --paper:#101216; --ink:#E9EAEE; --dim:#A0A5AE; --rule:#282C34;
+           --accent:#FF8A5C; --raise:#191C22; }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font:17px/1.65 Georgia, "Times New Roman", serif;
+    -webkit-text-size-adjust:100%;
+  }
+  main{max-width:42rem;margin:0 auto;padding:48px 22px 90px}
+  .mark{display:flex;align-items:center;gap:11px;margin-bottom:34px}
+  .bar{width:5px;height:24px;border-radius:3px;
+       background:linear-gradient(160deg,var(--accent),#FFC24B)}
+  .name{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+        font-weight:800;font-size:20px;letter-spacing:-.4px}
+  h1{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+     font-size:34px;line-height:1.15;letter-spacing:-.02em;margin:0 0 8px}
+  .updated{color:var(--dim);font-size:14px;margin:0 0 34px}
+  h2{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+     font-size:20px;letter-spacing:-.01em;margin:38px 0 12px}
+  p{margin:0 0 16px}
+  ul{margin:0 0 16px;padding-left:22px}
+  li{margin-bottom:9px}
+  strong{font-weight:700}
+  .box{background:var(--raise);border:1px solid var(--rule);border-radius:12px;
+       padding:18px 20px;margin:0 0 20px}
+  .box p:last-child{margin-bottom:0}
+  footer{margin-top:44px;padding-top:22px;border-top:1px solid var(--rule);
+         color:var(--dim);font-size:14.5px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+
+  <div class="mark"><span class="bar"></span><span class="name">Linya</span></div>
+
+  <h1>Privacy Policy</h1>
+  <p class="updated">Last updated: 21 August 2026</p>
+
+  <div class="box">
+    <p><strong>The short version.</strong> Linya keeps your scripts on your phone. There is
+    no account, no server of ours, and nothing is uploaded in the background. The one
+    exception is the AI script rewriter, which you have to switch on yourself by adding your
+    own API key — and even then, only the script you choose to rewrite is sent.</p>
+  </div>
+
+  <h2>What stays on your device</h2>
+  <p>All of it, unless this policy says otherwise. Your scripts, folders, prompter settings,
+  take history, and filler-word counts are stored in Linya's own private storage on your
+  phone. We have no server, no database, and no way to read any of it.</p>
+  <p>Uninstalling the app deletes this data permanently. That is why the app has an export
+  feature — the exported file is yours, and it goes wherever you choose to send it.</p>
+
+  <h2>The AI script rewriter</h2>
+  <p>This is the only feature that uses the internet, and it is off until you enable it.</p>
+  <ul>
+    <li>To use it you supply your own API key from Anthropic. The key is stored on your phone
+    and is sent only to Anthropic's API, over an encrypted connection, to authenticate your
+    own requests.</li>
+    <li>When you tap <strong>Ayusin ng AI</strong>, the text of that one script is sent to
+    Anthropic so their model can rewrite it. The rewritten text comes back to your phone.</li>
+    <li>Nothing else is sent — not your other scripts, not your takes, not any identifier
+    about you or your device.</li>
+    <li>Anthropic's handling of that text is governed by their own privacy policy and by the
+    terms of the account whose key you used.</li>
+  </ul>
+  <p>If you never add a key, Linya makes no network requests at all.</p>
+
+  <h2>Camera and microphone</h2>
+  <p>Linya asks for the camera when you record a video inside the app, and for the microphone
+  when you record or when you turn on voice-paced scroll or the filler-word counter.</p>
+  <ul>
+    <li><strong>Video</strong> you record is written straight to your phone's own gallery
+    (Movies/Linya). It is never uploaded anywhere by Linya.</li>
+    <li><strong>Audio for voice features</strong> is handled by Android's built-in speech
+    recognition. Depending on your phone and settings, Android may send that audio to Google
+    to convert it into text, under Google's privacy policy — the same as any voice typing on
+    your device. Linya receives only the recognised text, uses it to find your place in the
+    script and to count filler words, and does not store the audio or the transcript.</li>
+    <li>Neither the camera nor the microphone is used unless you are on the screen that needs
+    it, and both stop when you leave.</li>
+  </ul>
+
+  <h2>Analytics and advertising</h2>
+  <p>There are none. Linya contains no analytics SDK, no advertising SDK, no crash reporter,
+  and no tracking of any kind. We do not know how many times you open the app or what you
+  write in it.</p>
+
+  <h2>Children</h2>
+  <p>Linya is a tool for making videos and is not directed at children. It collects no
+  personal information from anyone, including children.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>If a future version of Linya sends data anywhere new, this page will be updated before
+  that version is released, and the date at the top will change.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy or about how Linya handles your data can go to
+  <a href="mailto:REPLACE-WITH-YOUR-EMAIL">REPLACE-WITH-YOUR-EMAIL</a>.</p>
+
+  <footer>
+    Linya · a teleprompter that keeps your scripts on your phone.
+  </footer>
+
+</main>
+</body>
+</html>

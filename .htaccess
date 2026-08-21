@@ -1,0 +1,15 @@
+# Serve the APK as an app install, not as a text file some browsers try to open.
+AddType application/vnd.android.package-archive .apk
+<FilesMatch "\.apk$">
+  Header set Content-Disposition "attachment"
+</FilesMatch>
+
+# Force https once the SSL certificate is active.
+# NOTE: InfinityFree terminates SSL at a proxy, so %{HTTPS} is unreliable —
+# X-Forwarded-Proto is the signal that actually works there.
+RewriteEngine On
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteCond %{HTTPS} !=on
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+ErrorDocument 404 /index.html

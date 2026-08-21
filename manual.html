@@ -1,0 +1,773 @@
+<title>Linya Manual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@500&display=swap">
+
+<style>
+:root{
+  --paper:#F1EFEB;
+  --raise:#FBFAF8;
+  --ink:#16181D;
+  --dim:#6B6E76;
+  --faint:#9A9DA5;
+  --rule:#DFDBD4;
+  --accent:#D9531F;
+  --accent-2:#C98518;
+  --lit:#FFFFFF;
+  --code-bg:#E7E3DC;
+  --shadow:0 1px 2px rgba(22,24,29,.06), 0 8px 24px rgba(22,24,29,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#101216;
+    --raise:#191C22;
+    --ink:#E9EAEE;
+    --dim:#9CA1AB;
+    --faint:#6C727C;
+    --rule:#282C34;
+    --accent:#FF8A5C;
+    --accent-2:#FFC24B;
+    --lit:#FFFFFF;
+    --code-bg:#22262E;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#101216;
+  --raise:#191C22;
+  --ink:#E9EAEE;
+  --dim:#9CA1AB;
+  --faint:#6C727C;
+  --rule:#282C34;
+  --accent:#FF8A5C;
+  --accent-2:#FFC24B;
+  --lit:#FFFFFF;
+  --code-bg:#22262E;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Newsreader",Georgia,serif;
+  font-size:18px;
+  line-height:1.62;
+  -webkit-text-size-adjust:100%;
+}
+
+/* ---------- language switching ---------- */
+body.lang-en .tl{display:none}
+body.lang-tl .en{display:none}
+
+/* ---------- masthead ---------- */
+.bar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:12px 20px;
+  background:color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--rule);
+}
+.mark{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.mark-bar{width:5px;height:22px;border-radius:3px;
+  background:linear-gradient(160deg,var(--accent),var(--accent-2))}
+.mark-name{font-weight:800;font-size:19px;letter-spacing:-.5px}
+.mark-kind{font-size:12px;color:var(--faint);letter-spacing:.14em;text-transform:uppercase;
+  font-weight:500;padding-top:2px}
+
+.toggle{display:flex;gap:2px;padding:3px;border:1px solid var(--rule);border-radius:999px;
+  background:var(--raise)}
+.toggle button{
+  font-family:"Bricolage Grotesque",system-ui,sans-serif;
+  font-size:12px;font-weight:700;letter-spacing:.08em;
+  padding:6px 13px;border:0;border-radius:999px;cursor:pointer;
+  background:transparent;color:var(--dim);
+}
+.toggle button:hover{color:var(--ink)}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.toggle button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- page frame ---------- */
+main{max-width:44rem;margin:0 auto;padding:0 20px 96px}
+
+.hero{padding:56px 0 40px;border-bottom:1px solid var(--rule)}
+.hero h1{
+  font-family:"Bricolage Grotesque",system-ui,sans-serif;
+  font-size:clamp(38px,9vw,62px);line-height:1.02;letter-spacing:-.035em;
+  font-weight:800;margin:0 0 18px;text-wrap:balance;
+}
+.hero .sub{font-size:20px;color:var(--dim);margin:0;max-width:34rem;text-wrap:balance}
+.hero .ver{
+  display:inline-block;margin-bottom:22px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;
+  letter-spacing:.06em;color:var(--accent);
+  border:1px solid currentColor;border-radius:999px;padding:4px 11px;
+}
+
+/* ---------- sections: the focus-line device ---------- */
+section{padding:40px 0 8px;border-bottom:1px solid var(--rule)}
+section:last-of-type{border-bottom:0}
+h2{
+  font-family:"Bricolage Grotesque",system-ui,sans-serif;
+  font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.2;
+  margin:0 0 20px;position:relative;padding-left:26px;text-wrap:balance;
+}
+h2::before{
+  content:"";position:absolute;left:0;top:.44em;
+  border-top:6px solid transparent;border-bottom:6px solid transparent;
+  border-left:9px solid var(--accent);
+}
+h3{
+  font-family:"Bricolage Grotesque",system-ui,sans-serif;
+  font-size:17px;font-weight:700;letter-spacing:-.01em;
+  margin:30px 0 10px;
+}
+p{margin:0 0 16px}
+a{color:var(--accent)}
+
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin-bottom:9px}
+li::marker{color:var(--faint)}
+
+strong{font-weight:600;color:var(--ink)}
+code,kbd{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:.82em;background:var(--code-bg);border-radius:5px;padding:2px 6px;
+}
+
+/* ---------- numbered walkthrough (a real sequence) ---------- */
+.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:18px;counter-reset:s}
+.steps li{display:flex;gap:16px;margin:0;counter-increment:s}
+.steps li::before{
+  content:counter(s);flex:none;
+  width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;
+  background:var(--ink);color:var(--paper);
+  margin-top:2px;
+}
+.steps li p{margin:0}
+.steps li p + p{margin-top:5px;color:var(--dim);font-size:16px}
+
+/* ---------- control reference ---------- */
+.tablewrap{overflow-x:auto;margin:0 0 18px;border:1px solid var(--rule);border-radius:12px;
+  background:var(--raise);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child th,tr:last-child td{border-bottom:0}
+th{
+  font-family:"Bricolage Grotesque",system-ui,sans-serif;
+  font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:700;
+}
+td:first-child{white-space:nowrap;font-family:"Bricolage Grotesque",system-ui,sans-serif;
+  font-weight:600;font-size:15px}
+.glyph{display:inline-block;min-width:1.6em;text-align:center;color:var(--accent);
+  font-size:18px;margin-right:7px}
+
+/* ---------- callouts ---------- */
+.note{
+  background:var(--raise);border:1px solid var(--rule);border-radius:12px;
+  padding:16px 18px;margin:0 0 18px;box-shadow:var(--shadow);
+}
+.note p:last-child{margin-bottom:0}
+.note .lbl{
+  display:block;font-family:"Bricolage Grotesque",system-ui,sans-serif;
+  font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;margin-bottom:7px;
+}
+
+/* ---------- the two marks demo ---------- */
+.marks{display:grid;gap:14px;margin:0 0 18px}
+@media (min-width:560px){.marks{grid-template-columns:1fr 1fr}}
+.mark-card{border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--raise)}
+.mark-card .top{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;
+  padding:12px 14px;background:var(--code-bg);border-bottom:1px solid var(--rule);
+}
+.mark-card .bot{padding:12px 14px;font-size:16px;color:var(--dim)}
+
+/* ---------- prompter mock ---------- */
+.mock{
+  background:#000;border-radius:14px;padding:26px 20px;margin:0 0 18px;
+  position:relative;overflow:hidden;border:1px solid var(--rule);
+}
+.mock .ln{color:rgba(255,255,255,.3);font-family:"Bricolage Grotesque",system-ui,sans-serif;
+  font-weight:600;font-size:19px;line-height:1.5;margin:0}
+.mock .ln.now{color:#fff}
+.mock .rule{border-top:1.5px solid rgba(217,83,31,.75);margin:9px -20px;position:relative}
+.mock .rule::before{content:"";position:absolute;left:0;top:-6px;
+  border-top:6px solid transparent;border-bottom:6px solid transparent;
+  border-left:9px solid var(--accent)}
+.mock .cap{margin:14px 0 0;font-size:13px;color:rgba(255,255,255,.42);
+  font-family:"Bricolage Grotesque",system-ui,sans-serif}
+
+/* ---------- roadmap ---------- */
+.soon{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}
+.soon li{display:flex;gap:12px;align-items:baseline;margin:0}
+.soon .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--faint);
+  transform:translateY(-2px)}
+.soon .dot.next{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+
+footer{padding:44px 0 0;color:var(--faint);font-size:15px}
+footer .rule{height:1px;background:var(--rule);margin-bottom:22px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+
+<div class="bar">
+  <div class="mark">
+    <span class="mark-bar"></span>
+    <span class="mark-name">Linya</span>
+    <span class="mark-kind en">Manual</span>
+    <span class="mark-kind tl">Gabay</span>
+  </div>
+  <div class="toggle" role="group" aria-label="Language">
+    <button id="btnEn" aria-pressed="true">EN</button>
+    <button id="btnTl" aria-pressed="false">TAGALOG</button>
+  </div>
+</div>
+
+<main>
+
+<div class="hero">
+  <span class="ver">v1.5 &middot; Android</span>
+  <h1 class="en">Read it. Don't memorize it.</h1>
+  <h1 class="tl">Basahin mo lang. Huwag mo nang isaulo.</h1>
+  <p class="sub en">Linya is a teleprompter for your phone. Your script scrolls at the speed you actually talk, so you stop forgetting lines and stop re-recording.</p>
+  <p class="sub tl">Ang Linya ay teleprompter para sa cellphone mo. Gumagalaw ang script sa bilis ng pagsasalita mo, kaya hindi ka na makakalimot ng linya at hindi ka na paulit-ulit mag-record.</p>
+</div>
+
+<!-- ============ INSTALL ============ -->
+<section>
+  <h2 class="en">Installing</h2>
+  <h2 class="tl">Pag-install</h2>
+
+  <ol class="steps en">
+    <li><p>Open <code>Linya.apk</code> on your phone.</p>
+        <p>Copy it over by USB, Messenger, or Google Drive — whatever gets the file onto the phone.</p></li>
+    <li><p>Tap it. Android will ask for permission to install from this source.</p>
+        <p>Turn on <strong>Install unknown apps</strong> for whichever app you opened the file from, then go back.</p></li>
+    <li><p>Tap <strong>Install</strong>, then <strong>Open</strong>.</p></li>
+  </ol>
+
+  <ol class="steps tl">
+    <li><p>Buksan ang <code>Linya.apk</code> sa cellphone mo.</p>
+        <p>Ipasa mo via USB, Messenger, o Google Drive — kahit ano, basta mapunta ang file sa phone.</p></li>
+    <li><p>I-tap mo. Magtatanong ang Android ng permiso.</p>
+        <p>I-on mo ang <strong>Install unknown apps</strong> para sa app na pinagbuksan mo ng file, tapos balik ka.</p></li>
+    <li><p>I-tap ang <strong>Install</strong>, tapos <strong>Open</strong>.</p></li>
+  </ol>
+
+  <div class="note">
+    <span class="lbl en">Good to know</span>
+    <span class="lbl tl">Dapat mong malaman</span>
+    <p class="en">Linya never goes online. Your scripts stay on your phone — no account, no sign-up, no internet needed after install.</p>
+    <p class="tl">Hindi kailanman kumakabit sa internet ang Linya. Nasa cellphone mo lang ang mga script mo — walang account, walang sign-up, walang internet na kailangan pagkatapos i-install.</p>
+  </div>
+</section>
+
+<!-- ============ QUICK START ============ -->
+<section>
+  <h2 class="en">Your first recording</h2>
+  <h2 class="tl">Ang unang record mo</h2>
+
+  <ol class="steps en">
+    <li><p>Tap <strong>+</strong> at the bottom right.</p></li>
+    <li><p>Type a title, then paste or type your script.</p>
+        <p>The card under the script tells you how many words it is and how long it will take to say out loud.</p></li>
+    <li><p>Tap <strong>Simulan</strong> (Start).</p>
+        <p>You get a 3-second countdown, then the script starts moving.</p></li>
+    <li><p>Prop the phone up, look just above the text, and talk.</p>
+        <p>Record with your normal camera app, or a second phone — Linya handles the reading, not the filming.</p></li>
+    <li><p>Too fast or too slow? Press the volume buttons while it scrolls.</p></li>
+  </ol>
+
+  <ol class="steps tl">
+    <li><p>I-tap ang <strong>+</strong> sa kanang baba.</p></li>
+    <li><p>I-type ang pamagat, tapos i-paste o i-type ang script mo.</p>
+        <p>Sasabihin sa iyo ng card sa ilalim kung ilang salita ito at gaano katagal bigkasin.</p></li>
+    <li><p>I-tap ang <strong>Simulan</strong>.</p>
+        <p>May 3 segundong countdown, tapos gagalaw na ang script.</p></li>
+    <li><p>Ipatong mo ang phone sa isang matibay na bagay, tumingin ka sa itaas lang ng text, at magsalita.</p>
+        <p>Mag-record ka gamit ang normal na camera app mo, o gumamit ng pangalawang phone — ang Linya ang bahala sa pagbasa, hindi sa pag-video.</p></li>
+    <li><p>Masyadong mabilis o mabagal? Pindutin mo ang volume buttons habang gumagalaw.</p></li>
+  </ol>
+</section>
+
+<!-- ============ THE TWO MARKS ============ -->
+<section>
+  <h2 class="en">The two marks</h2>
+  <h2 class="tl">Ang dalawang marka</h2>
+
+  <p class="en">A script is not just text — it is a performance. Linya understands two marks you can put anywhere in your writing.</p>
+  <p class="tl">Ang script ay hindi lang basta teksto — pagganap ito. May dalawang marka na naiintindihan ng Linya, puwede mong ilagay kahit saan sa sinusulat mo.</p>
+
+  <div class="marks">
+    <div class="mark-card">
+      <div class="top">Hi mga ka-Linya! // Salamat…</div>
+      <div class="bot en"><code>//</code> is a breath. The script opens up a gap there and slows down, giving you room to pause.</div>
+      <div class="bot tl"><code>//</code> ay paghinga. Magbubukas ng puwang ang script doon at babagal, para may oras kang huminto.</div>
+    </div>
+    <div class="mark-card">
+      <div class="top">…nang **walang retakes**.</div>
+      <div class="bot en"><code>**text**</code> is emphasis. Those words turn gold, get bigger, and take longer to pass — so you naturally hit them harder.</div>
+      <div class="bot tl"><code>**text**</code> ay diin. Nagiging ginto ang mga salitang iyon, lumalaki, at mas matagal dumaan — kaya natural mong didiinan.</div>
+    </div>
+  </div>
+
+  <div class="mock" aria-hidden="true">
+    <p class="ln">Hi mga ka-Linya! Salamat sa pagsali</p>
+    <div class="rule"></div>
+    <p class="ln now">ngayong gabi. Ako si <span style="color:#FFC24B">Gorge</span>,</p>
+    <p class="ln">at ipapakita ko sa inyo…</p>
+    <p class="cap en">The orange line is your eye level. Keep the camera right above it.</p>
+    <p class="cap tl">Ang orange na linya ay ang eye level mo. Ilagay ang camera sa itaas lang nito.</p>
+  </div>
+</section>
+
+<!-- ============ TIMING ============ -->
+<section>
+  <h2 class="en">Making it fit</h2>
+  <h2 class="tl">Para kasya</h2>
+
+  <p class="en">Under every script are three numbers: <strong>words</strong>, <strong>duration</strong>, and <strong>wpm</strong> — how many words per minute you speak. 150 wpm is a normal, relaxed pace.</p>
+  <p class="tl">Sa ilalim ng bawat script ay may tatlong numero: <strong>salita</strong>, <strong>tagal</strong>, at <strong>wpm</strong> — ilang salita kada minuto ang bilis mo. Ang 150 wpm ay normal at hindi mabilis.</p>
+
+  <p class="en">Pick a <strong>Target</strong> — 30 seconds for an ad, 60 for TikTok, 90 for Reels — and Linya tells you straight out whether you fit, and exactly how many words to cut if you don't.</p>
+  <p class="tl">Pumili ng <strong>Target</strong> — 30 segundo para sa ad, 60 para sa TikTok, 90 para sa Reels — at sasabihin agad sa iyo ng Linya kung kasya ka, at kung ilang salita ang dapat bawasan kung hindi.</p>
+
+  <div class="note">
+    <span class="lbl en">Set your real speed first</span>
+    <span class="lbl tl">Itakda muna ang totoong bilis mo</span>
+    <p class="en">Run one script at the default 150 wpm. If it felt rushed, drop to 130. If you were waiting for the text, push to 170. Save that in Settings and every duration estimate from then on will be right for <em>you</em>.</p>
+    <p class="tl">Subukan mo muna ang isang script sa default na 150 wpm. Kung parang minamadali ka, ibaba mo sa 130. Kung naghihintay ka sa text, itaas mo sa 170. I-save mo iyon sa Settings at magiging tama na para sa <em>iyo</em> ang lahat ng estimate ng tagal.</p>
+  </div>
+</section>
+
+<!-- ============ CONTROLS ============ -->
+<section>
+  <h2 class="en">While the script is rolling</h2>
+  <h2 class="tl">Habang gumagalaw ang script</h2>
+
+  <div class="tablewrap en">
+    <table>
+      <tr><th>Control</th><th>What it does</th></tr>
+      <tr><td>Tap anywhere</td><td>Pause or resume. The fastest way to stop mid-take.</td></tr>
+      <tr><td><span class="glyph">&#9654;</span>Play</td><td>Same thing, from the bar at the bottom.</td></tr>
+      <tr><td><span class="glyph">&#8635;</span>Restart</td><td>Back to the top, with the countdown again.</td></tr>
+      <tr><td><span class="glyph">&#8651;</span>Mirror</td><td>Flips the text left-to-right for a teleprompter glass rig.</td></tr>
+      <tr><td><span class="glyph">&#9881;</span>Ayusin</td><td>Opens the panel for speed, size, spacing, and colors.</td></tr>
+      <tr><td><span class="glyph">&#10005;</span>Exit</td><td>Back to your script list.</td></tr>
+      <tr><td>Volume up / down</td><td>Speed up or slow down by 10 wpm, without touching the screen.</td></tr>
+      <tr><td>Bluetooth clicker</td><td>Space or Enter pauses; the arrow keys change speed.</td></tr>
+    </table>
+  </div>
+
+  <div class="tablewrap tl">
+    <table>
+      <tr><th>Kontrol</th><th>Ang ginagawa nito</th></tr>
+      <tr><td>I-tap kahit saan</td><td>Pause o tuloy. Ito ang pinakamabilis na paraan para huminto.</td></tr>
+      <tr><td><span class="glyph">&#9654;</span>Play</td><td>Ganoon din, galing sa bar sa ibaba.</td></tr>
+      <tr><td><span class="glyph">&#8635;</span>Ulitin</td><td>Balik sa umpisa, may countdown ulit.</td></tr>
+      <tr><td><span class="glyph">&#8651;</span>Mirror</td><td>Binabaligtad ang text pakaliwa-pakanan para sa teleprompter glass.</td></tr>
+      <tr><td><span class="glyph">&#9881;</span>Ayusin</td><td>Binubuksan ang panel ng bilis, laki, espasyo, at kulay.</td></tr>
+      <tr><td><span class="glyph">&#10005;</span>Labas</td><td>Balik sa listahan ng mga script mo.</td></tr>
+      <tr><td>Volume up / down</td><td>Bilisan o bagalan ng 10 wpm, hindi mo kailangang hawakan ang screen.</td></tr>
+      <tr><td>Bluetooth clicker</td><td>Space o Enter para mag-pause; arrow keys para sa bilis.</td></tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <span class="lbl en">Cheap remote trick</span>
+    <span class="lbl tl">Murang remote</span>
+    <p class="en">A ₱150 Bluetooth selfie remote sends volume-key presses. Pair it with your phone and you have a proper prompter remote in your hand — no extra setup in Linya.</p>
+    <p class="tl">Ang ₱150 na Bluetooth selfie remote ay nagpapadala ng volume-key presses. I-pair mo lang sa phone mo at may hawak ka nang tunay na prompter remote — walang kailangang i-setup sa Linya.</p>
+  </div>
+</section>
+
+<!-- ============ TUNER ============ -->
+<section>
+  <h2 class="en">The Ayusin panel</h2>
+  <h2 class="tl">Ang Ayusin panel</h2>
+
+  <p class="en">Everything here saves itself and comes back the next time you open a script.</p>
+  <p class="tl">Lahat ng nandito ay kusang naka-save at babalik sa susunod mong buksan ang script.</p>
+
+  <h3 class="en">Sliders</h3>
+  <h3 class="tl">Mga slider</h3>
+  <ul class="en">
+    <li><strong>Bilis</strong> — words per minute, 60 to 320.</li>
+    <li><strong>Laki ng text</strong> — bigger text if the phone sits far away. Changing it never changes your timing.</li>
+    <li><strong>Espasyo ng linya</strong> — more air between lines is easier to track with your eyes.</li>
+    <li><strong>Margin</strong> — narrows the text column so your eyes sweep less on each line.</li>
+  </ul>
+  <ul class="tl">
+    <li><strong>Bilis</strong> — salita kada minuto, 60 hanggang 320.</li>
+    <li><strong>Laki ng text</strong> — palakihin kung malayo ang phone. Hindi nagbabago ang timing kahit baguhin mo ito.</li>
+    <li><strong>Espasyo ng linya</strong> — mas maluwag na pagitan, mas madaling sundan ng mata.</li>
+    <li><strong>Margin</strong> — pinipipi ang column ng text para hindi masyadong malayo ang gala ng mata mo.</li>
+  </ul>
+
+  <h3 class="en">Switches</h3>
+  <h3 class="tl">Mga switch</h3>
+  <ul class="en">
+    <li><strong>Mirror</strong> and <strong>Baligtad</strong> — for beam-splitter glass and ceiling-mounted rigs. Leave both off for normal phone use.</li>
+    <li><strong>Karaoke</strong> — dims every line except the one you are on. Try it if the moving wall of text makes you dizzy.</li>
+    <li><strong>Focus line</strong> — the orange line and arrows marking eye level. Turn it off once you no longer need it.</li>
+  </ul>
+  <ul class="tl">
+    <li><strong>Mirror</strong> at <strong>Baligtad</strong> — para sa beam-splitter glass at nakasabit na rig. Patayin mo pareho sa normal na paggamit.</li>
+    <li><strong>Karaoke</strong> — nagdi-dim ng lahat ng linya maliban sa kinaroroonan mo. Subukan mo kung nahihilo ka sa gumagalaw na text.</li>
+    <li><strong>Focus line</strong> — ang orange na linya at arrow na tanda ng eye level. Patayin mo kapag hindi mo na kailangan.</li>
+  </ul>
+
+  <h3 class="en">Colors</h3>
+  <h3 class="tl">Mga kulay</h3>
+  <p class="en">Five presets. <strong>Classic</strong> white-on-black is the safest. <strong>Amber</strong> is gentler on the eyes at night. <strong>Paper</strong> — black on white — is the one to use outdoors in bright sun.</p>
+  <p class="tl">Limang preset. Ang <strong>Classic</strong> na puti sa itim ang pinaka-ligtas. Ang <strong>Amber</strong> ay mas malambot sa mata sa gabi. Ang <strong>Paper</strong> — itim sa puti — ang gamitin mo kapag nasa labas at maliwanag ang araw.</p>
+</section>
+
+<!-- ============ AI REWRITER ============ -->
+<section>
+  <h2 class="en">The AI script rewriter</h2>
+  <h2 class="tl">Ang AI script rewriter</h2>
+
+  <p class="en">Paste your rough notes, tap <strong>Ayusin ng AI</strong>, and Claude turns them into something you can read out loud &mdash; with the breath marks and emphasis already placed for you. It keeps your Taglish as Taglish, and it will not invent a price, a claim, or a detail you did not write.</p>
+  <p class="tl">I-paste ang magulo mong notes, i-tap ang <strong>Ayusin ng AI</strong>, at gagawin itong madaling basahin nang malakas ni Claude &mdash; nakalagay na ang mga paghinga at diin. Pinapanatili nitong Taglish ang Taglish mo, at hindi ito mag-iimbento ng presyo, claim, o detalyeng hindi mo isinulat.</p>
+
+  <div class="note">
+    <span class="lbl en">This is the only part that uses the internet</span>
+    <span class="lbl tl">Ito lang ang bahaging gumagamit ng internet</span>
+    <p class="en">Everything else in Linya works offline. The rewriter needs your own <strong>Anthropic API key</strong>, entered once in Settings &rarr; <strong>AI script rewriter</strong>. The key stays on your phone and is never sent anywhere except to Anthropic. Get one at <strong>console.anthropic.com</strong> &mdash; you pay for what you use, which is roughly a few pesos per rewrite.</p>
+    <p class="tl">Lahat ng iba sa Linya ay offline. Ang rewriter ay kailangan ng sarili mong <strong>Anthropic API key</strong>, isang beses lang ilalagay sa Settings &rarr; <strong>AI script rewriter</strong>. Nananatili sa cellphone mo ang key at hindi ipinapadala kahit saan maliban sa Anthropic. Kumuha sa <strong>console.anthropic.com</strong> &mdash; ikaw ang may bayad sa gamit, mga ilang piso lang kada rewrite.</p>
+  </div>
+
+  <h3 class="en">The five jobs</h3>
+  <h3 class="tl">Ang limang trabaho</h3>
+
+  <div class="tablewrap en">
+    <table>
+      <tr><th>Choice</th><th>What it does</th></tr>
+      <tr><td>Mas natural</td><td>Makes it sound spoken instead of written. Start here.</td></tr>
+      <tr><td>Paikliin</td><td>Cuts it down to your Target duration without losing the point.</td></tr>
+      <tr><td>FB Live</td><td>Warms it up for live selling &mdash; talks to the viewer, asks a question, closes with an invitation.</td></tr>
+      <tr><td>Palakasin ang hook</td><td>Rewrites only the first two lines so people stop scrolling. The rest stays yours.</td></tr>
+      <tr><td>Grammar lang</td><td>Fixes the stumbles and leaves nearly every word alone.</td></tr>
+    </table>
+  </div>
+
+  <div class="tablewrap tl">
+    <table>
+      <tr><th>Pagpipilian</th><th>Ang ginagawa nito</th></tr>
+      <tr><td>Mas natural</td><td>Ginagawang parang sinasabi, hindi binabasa. Dito ka magsimula.</td></tr>
+      <tr><td>Paikliin</td><td>Pinapaikli para kasya sa Target mo nang hindi nawawala ang punto.</td></tr>
+      <tr><td>FB Live</td><td>Ginagawang pang-live selling &mdash; kausap ang manonood, may tanong, may paanyaya sa dulo.</td></tr>
+      <tr><td>Palakasin ang hook</td><td>Ang unang dalawang linya lang ang binabago para hindi mag-scroll ang tao. Sa iyo pa rin ang iba.</td></tr>
+      <tr><td>Grammar lang</td><td>Inaayos ang mga nauutal at halos hindi ginagalaw ang mga salita mo.</td></tr>
+    </table>
+  </div>
+
+  <h3 class="en">Nothing changes until you say so</h3>
+  <h3 class="tl">Walang mababago hangga&rsquo;t hindi mo sinasabi</h3>
+  <p class="en">The result comes back as a preview with the old and new word count and duration side by side. From there you can <strong>use it</strong>, <strong>save it as a separate script</strong> so you can compare both on camera, or <strong>throw it away</strong> and keep what you wrote. Your original is never overwritten behind your back.</p>
+  <p class="tl">Preview muna ang lalabas, magkatabi ang luma at bagong bilang ng salita at tagal. Mula doon puwede mong <strong>gamitin ito</strong>, <strong>i-save bilang hiwalay na script</strong> para maikumpara mo pareho sa camera, o <strong>itapon</strong> at panatilihin ang sinulat mo. Hindi kailanman papalitan ang orihinal mo nang hindi mo alam.</p>
+</section>
+
+<!-- ============ LIVE MODE ============ -->
+<section>
+  <h2 class="en">Live mode &mdash; the floating script</h2>
+  <h2 class="tl">Live mode &mdash; ang nakalutang na script</h2>
+
+  <p class="en">This is the part no iPhone teleprompter can do. Linya can lift your script out of the app and float it on top of whatever you are running &mdash; Facebook Live, TikTok Live, your camera. You keep selling; the script keeps scrolling above it.</p>
+  <p class="tl">Ito ang hindi kayang gawin ng kahit anong teleprompter sa iPhone. Kayang iangat ng Linya ang script mo palabas ng app at ilutang ito sa ibabaw ng kahit anong ginagamit mo &mdash; Facebook Live, TikTok Live, o camera. Tuloy ka lang sa pagbebenta; tuloy lang sa paggalaw ang script sa itaas.</p>
+
+  <ol class="steps en">
+    <li><p>Open a script, tap <strong>Simulan</strong>, then <strong>&#9881; Ayusin</strong>.</p></li>
+    <li><p>Tap <strong>Live mode</strong> at the bottom of the panel.</p>
+        <p>You can also press and hold any script in the list and pick Live mode from there.</p></li>
+    <li><p>The first time only: Android opens a settings page. Find <strong>Linya</strong> and turn on <strong>Allow display over other apps</strong>, then press back.</p></li>
+    <li><p>Linya steps aside on its own. Open Facebook or TikTok &mdash; the script is already floating there.</p></li>
+  </ol>
+
+  <ol class="steps tl">
+    <li><p>Buksan ang script, i-tap ang <strong>Simulan</strong>, tapos <strong>&#9881; Ayusin</strong>.</p></li>
+    <li><p>I-tap ang <strong>Live mode</strong> sa ibaba ng panel.</p>
+        <p>Puwede mo ring pindutin nang matagal ang script sa listahan at piliin doon ang Live mode.</p></li>
+    <li><p>Sa unang beses lang: magbubukas ang Android ng settings page. Hanapin ang <strong>Linya</strong> at i-on ang <strong>Allow display over other apps</strong>, tapos pindutin ang back.</p></li>
+    <li><p>Kusang uurong ang Linya. Buksan mo na ang Facebook o TikTok &mdash; nakalutang na doon ang script mo.</p></li>
+  </ol>
+
+  <h3 class="en">The floating bar</h3>
+  <h3 class="tl">Ang nakalutang na bar</h3>
+
+  <div class="tablewrap en">
+    <table>
+      <tr><th>Control</th><th>What it does</th></tr>
+      <tr><td>Drag the top bar</td><td>Moves the whole window anywhere on screen.</td></tr>
+      <tr><td>Drag the bottom edge</td><td>Makes the window taller or shorter.</td></tr>
+      <tr><td><span class="glyph">&#9680;</span>Opacity</td><td>Cycles see-through &rarr; medium &rarr; solid, so you can still watch comments underneath.</td></tr>
+      <tr><td><span class="glyph">&minus;</span> / <span class="glyph">+</span></td><td>Slower or faster by 10 wpm.</td></tr>
+      <tr><td><span class="glyph">&#9654;</span>Play</td><td>Start and pause the scroll.</td></tr>
+      <tr><td><span class="glyph">&#8635;</span>Restart</td><td>Back to the first line.</td></tr>
+      <tr><td><span class="glyph">&#10005;</span>Close</td><td>Puts the script away. The notification has a <strong>Isara</strong> button too.</td></tr>
+    </table>
+  </div>
+
+  <div class="tablewrap tl">
+    <table>
+      <tr><th>Kontrol</th><th>Ang ginagawa nito</th></tr>
+      <tr><td>I-drag ang taas na bar</td><td>Inililipat ang buong window kahit saan sa screen.</td></tr>
+      <tr><td>I-drag ang ibabang gilid</td><td>Pinapahaba o pinapaikli ang window.</td></tr>
+      <tr><td><span class="glyph">&#9680;</span>Linaw</td><td>Aninag &rarr; katamtaman &rarr; solid, para makita mo pa rin ang mga comment sa ilalim.</td></tr>
+      <tr><td><span class="glyph">&minus;</span> / <span class="glyph">+</span></td><td>Bagalan o bilisan ng 10 wpm.</td></tr>
+      <tr><td><span class="glyph">&#9654;</span>Play</td><td>Simulan at i-pause ang paggalaw.</td></tr>
+      <tr><td><span class="glyph">&#8635;</span>Ulitin</td><td>Balik sa unang linya.</td></tr>
+      <tr><td><span class="glyph">&#10005;</span>Isara</td><td>Itinatago ang script. May <strong>Isara</strong> din sa notification.</td></tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <span class="lbl en">Set it up before you go live</span>
+    <span class="lbl tl">I-setup bago mag-live</span>
+    <p class="en">Position and size the window once, before you start the broadcast. Settings &rarr; <strong>Live mode</strong> also sets the text size and how see-through the background is, so you are not fiddling with it in front of viewers.</p>
+    <p class="tl">Ayusin mo muna ang posisyon at laki ng window bago ka mag-simula ng broadcast. Sa Settings &rarr; <strong>Live mode</strong> mo rin itatakda ang laki ng text at kung gaano kaaninag ang background, para hindi ka na nag-aayos habang nanonood ang mga tao.</p>
+  </div>
+</section>
+
+<!-- ============ TAKES ============ -->
+<section>
+  <h2 class="en">Takes and the filler word coach</h2>
+  <h2 class="tl">Mga take at ang filler word coach</h2>
+
+  <p class="en">Turn on <strong>Bilangin ang mga pansalit</strong> in Settings and every run-through in the prompter is measured. When the script ends, Linya tells you how long you took, how fast you actually spoke, and how many times you said &ldquo;ah&rdquo;, &ldquo;eh&rdquo;, or &ldquo;parang&rdquo;.</p>
+  <p class="tl">I-on ang <strong>Bilangin ang mga pansalit</strong> sa Settings at susukatin ang bawat pagbasa mo sa prompter. Pagkatapos ng script, sasabihin ng Linya kung gaano ka katagal, gaano ka talaga kabilis magsalita, at ilang beses mong sinabi ang &ldquo;ah&rdquo;, &ldquo;eh&rdquo;, o &ldquo;parang&rdquo;.</p>
+
+  <h3 class="en">Your real speaking pace</h3>
+  <h3 class="tl">Ang totoong bilis mo</h3>
+  <p class="en">This is the number worth caring about. If the take says you spoke at 132 wpm while the script was set to 150, you were chasing the text the whole time &mdash; and that is exactly why the reading felt rushed. Tap the button in the result to make your measured pace the new default, and every duration estimate in the app becomes accurate for you.</p>
+  <p class="tl">Ito ang numerong dapat mong pansinin. Kung sabi ng take na 132 wpm ang bilis mo pero naka-set ang script sa 150, humahabol ka pala sa teksto sa buong takbo &mdash; kaya nga parang minamadali ang basa mo. I-tap ang button sa resulta para gawing bagong default ang nasukat na bilis mo, at magiging tama na para sa iyo ang lahat ng estimate ng tagal sa app.</p>
+
+  <h3 class="en">The word list is yours to edit</h3>
+  <h3 class="tl">Ikaw ang may hawak ng listahan</h3>
+  <p class="en">The default list mixes pure hesitations (<code>ah</code>, <code>eh</code>, <code>uhm</code>) with the usual Taglish crutches (<code>parang</code>, <code>ano</code>, <code>actually</code>). But <em>parang</em> and <em>ano</em> are also perfectly real words &mdash; if you use them properly and the count annoys you, delete them from the list in Settings. It is a comma-separated line; add whatever you personally overuse.</p>
+  <p class="tl">Ang default na listahan ay halo ng mga tunog ng pag-aalangan (<code>ah</code>, <code>eh</code>, <code>uhm</code>) at ng mga karaniwang pansalit sa Taglish (<code>parang</code>, <code>ano</code>, <code>actually</code>). Pero tunay na salita rin ang <em>parang</em> at <em>ano</em> &mdash; kung tama naman ang gamit mo at nakakainis ang bilang, tanggalin mo sila sa listahan sa Settings. Isang linyang pinaghihiwalay ng kuwit lang iyon; idagdag mo kung ano ang sobra mong ginagamit.</p>
+
+  <h3 class="en">Comparing takes</h3>
+  <h3 class="tl">Paghahambing ng mga take</h3>
+  <p class="en">Press and hold any script and pick <strong>&#128202; Mga take</strong>. Every run is listed with its duration, real pace, how much of the script you got through, and its filler count. Rate each one 👍 🤔 👎 and the best is marked for you. This is how you find out whether take four was actually better than take one, instead of guessing.</p>
+  <p class="tl">Pindutin nang matagal ang kahit anong script at piliin ang <strong>&#128202; Mga take</strong>. Nakalista ang bawat takbo kasama ang tagal, totoong bilis, gaano kalayo ka nakarating sa script, at bilang ng pansalit. Bigyan mo ng 👍 🤔 👎 ang bawat isa at markahan ang pinakamaganda. Ganito mo malalaman kung mas maganda nga ba ang ikaapat na take kaysa sa una, sa halip na manghula.</p>
+
+  <div class="note">
+    <span class="lbl en">What this can and cannot hear</span>
+    <span class="lbl tl">Ano ang naririnig at hindi nito naririnig</span>
+    <p class="en">It uses the same microphone as voice-paced scroll, so the same rule applies: it works in the prompter while you film with a separate camera, not while Linya records video and not under a live stream. And be aware that speech recognisers tend to <em>discard</em> pure hesitation sounds as noise &mdash; so the count is more reliable for real words like <em>parang</em> than for a mumbled &ldquo;ah&rdquo;. Treat it as a trend to watch across takes, not an exact tally.</p>
+    <p class="tl">Iisa lang ang mikroponong ginagamit nito at ng voice-paced scroll, kaya pareho ang patakaran: gumagana ito sa prompter habang hiwalay na camera ang gamit mo, hindi habang nagre-record ang Linya at hindi sa ilalim ng live. At tandaan: madalas na <em>itinatapon</em> ng speech recognition ang mga tunog ng pag-aalangan bilang ingay lang &mdash; kaya mas maaasahan ang bilang sa mga tunay na salita tulad ng <em>parang</em> kaysa sa bulong na &ldquo;ah&rdquo;. Ituring mo itong tanda ng kalakaran sa mga take, hindi eksaktong bilang.</p>
+  </div>
+</section>
+
+<!-- ============ VOICE ============ -->
+<section>
+  <h2 class="en">Letting the script follow your voice</h2>
+  <h2 class="tl">Pasundan ang script sa boses mo</h2>
+
+  <p class="en">Normally the script moves at a fixed speed and you keep up with it. Turn on <strong>&#127908; Sundan ang boses ko</strong> in the Ayusin panel and it works the other way round: Linya listens to what you are saying, finds that spot in your script, and moves the text to match. Pause to think and the script waits. Speed up and it speeds up with you.</p>
+  <p class="tl">Karaniwan, may takdang bilis ang script at ikaw ang humahabol dito. I-on ang <strong>&#127908; Sundan ang boses ko</strong> sa Ayusin panel at kabaligtaran ang mangyayari: nakikinig ang Linya sa sinasabi mo, hinahanap kung nasaan iyon sa script mo, at doon nito dinadala ang teksto. Huminto ka para mag-isip &mdash; maghihintay ang script. Bumilis ka &mdash; sasabay ito.</p>
+
+  <ol class="steps en">
+    <li><p>Open a script and tap <strong>&#9881; Ayusin</strong>.</p></li>
+    <li><p>Tap <strong>&#127908; Sundan ang boses ko</strong>.</p></li>
+    <li><p>First time only: allow the <strong>microphone</strong>.</p></li>
+    <li><p>Tap play and start talking. A <strong>Nakikinig</strong> badge appears at the top, and the words you have already said dim behind you.</p></li>
+  </ol>
+
+  <ol class="steps tl">
+    <li><p>Buksan ang script at i-tap ang <strong>&#9881; Ayusin</strong>.</p></li>
+    <li><p>I-tap ang <strong>&#127908; Sundan ang boses ko</strong>.</p></li>
+    <li><p>Sa unang beses lang: payagan ang <strong>mikropono</strong>.</p></li>
+    <li><p>I-tap ang play at magsalita ka na. May <strong>Nakikinig</strong> na badge sa itaas, at nagdi-dim ang mga salitang nasabi mo na.</p></li>
+  </ol>
+
+  <p class="en">Set the language in Settings &rarr; <strong>Wika ng boses</strong>. <strong>Filipino / Taglish</strong> is the default and is the one to use if you mix English into your Tagalog, which is what most people actually do on camera.</p>
+  <p class="tl">Itakda ang wika sa Settings &rarr; <strong>Wika ng boses</strong>. Ang <strong>Filipino / Taglish</strong> ang default at ito ang gamitin kung naghahalo ka ng Ingles sa Tagalog &mdash; iyon naman talaga ang ginagawa ng karamihan sa harap ng camera.</p>
+
+  <div class="note">
+    <span class="lbl en">Three honest limits</span>
+    <span class="lbl tl">Tatlong totoong limitasyon</span>
+    <p class="en"><strong>One app at a time can hold the microphone.</strong> Voice-paced scroll works in the prompter when you are filming with a separate camera or a second phone. It cannot run while Linya is recording video, and it cannot run underneath a Facebook or TikTok live.</p>
+    <p class="en"><strong>It usually needs internet.</strong> Android sends speech to Google to recognise it unless your phone has the offline Filipino pack installed.</p>
+    <p class="en"><strong>It will not be perfect on every word.</strong> It only needs to find roughly where you are, so a few misheard words change nothing &mdash; and when it loses you completely, the script simply holds still until it hears something it recognises.</p>
+    <p class="tl"><strong>Isang app lang ang puwedeng humawak ng mikropono.</strong> Gumagana ang voice-paced scroll sa prompter kapag hiwalay na camera o pangalawang cellphone ang pinapangunahan mo. Hindi ito puwede habang nagre-record ang Linya ng video, at hindi rin sa ilalim ng Facebook o TikTok live.</p>
+    <p class="tl"><strong>Kadalasan ay kailangan ng internet.</strong> Pinapadala ng Android ang boses sa Google para kilalanin, maliban kung naka-install sa phone mo ang offline na Filipino pack.</p>
+    <p class="tl"><strong>Hindi ito magiging perpekto sa bawat salita.</strong> Kailangan lang nitong malaman kung nasaan ka nang tantiya, kaya walang epekto ang ilang maling narinig &mdash; at kapag talagang nawala ka nito, titigil lang ang script hanggang may marinig itong kilala.</p>
+  </div>
+</section>
+
+<!-- ============ RECORDING ============ -->
+<section>
+  <h2 class="en">Recording inside Linya</h2>
+  <h2 class="tl">Pag-record sa loob ng Linya</h2>
+
+  <p class="en">You no longer need a second phone. Linya can open its own camera with the script scrolling right over the viewfinder, and save a normal MP4 straight to your gallery.</p>
+  <p class="tl">Hindi mo na kailangan ng pangalawang cellphone. Kayang buksan ng Linya ang sarili nitong camera na may script na gumagalaw mismo sa ibabaw ng viewfinder, at magse-save ng normal na MP4 diretso sa gallery mo.</p>
+
+  <ol class="steps en">
+    <li><p>Open a script, tap <strong>Simulan</strong>, then <strong>&#9881; Ayusin</strong>, then <strong>Mag-record</strong>.</p>
+        <p>Or press and hold a script in the list and pick <strong>&#9210; Mag-record ng video</strong>.</p></li>
+    <li><p>First time only: allow <strong>camera</strong> and <strong>microphone</strong>.</p></li>
+    <li><p>Tap the big round button. Recording and the script start together.</p></li>
+    <li><p>Tap it again to stop. The video lands in <strong>Gallery &rarr; Movies &rarr; Linya</strong>, ready to upload.</p></li>
+  </ol>
+
+  <ol class="steps tl">
+    <li><p>Buksan ang script, i-tap ang <strong>Simulan</strong>, tapos <strong>&#9881; Ayusin</strong>, tapos <strong>Mag-record</strong>.</p>
+        <p>O pindutin nang matagal ang script sa listahan at piliin ang <strong>&#9210; Mag-record ng video</strong>.</p></li>
+    <li><p>Sa unang beses lang: payagan ang <strong>camera</strong> at <strong>mikropono</strong>.</p></li>
+    <li><p>I-tap ang malaking bilog na button. Sabay magsisimula ang record at ang script.</p></li>
+    <li><p>I-tap ulit para itigil. Mapupunta ang video sa <strong>Gallery &rarr; Movies &rarr; Linya</strong>, handa nang i-upload.</p></li>
+  </ol>
+
+  <div class="tablewrap en">
+    <table>
+      <tr><th>Control</th><th>What it does</th></tr>
+      <tr><td>Big round button</td><td>Start and stop recording. It turns into a red square while rolling.</td></tr>
+      <tr><td><span class="glyph">&#9654;</span>Prompter</td><td>Pause or resume the script without stopping the recording.</td></tr>
+      <tr><td><span class="glyph">&minus;</span> / <span class="glyph">+</span></td><td>Slower or faster by 10 wpm, mid-take.</td></tr>
+      <tr><td><span class="glyph">&#8644;</span>Flip</td><td>Front or back camera. Stop recording first.</td></tr>
+      <tr><td><span class="glyph">&#10005;</span>Close</td><td>Back to Linya.</td></tr>
+    </table>
+  </div>
+
+  <div class="tablewrap tl">
+    <table>
+      <tr><th>Kontrol</th><th>Ang ginagawa nito</th></tr>
+      <tr><td>Malaking bilog</td><td>Simulan at itigil ang record. Nagiging pulang parisukat habang nagre-record.</td></tr>
+      <tr><td><span class="glyph">&#9654;</span>Prompter</td><td>I-pause o ituloy ang script nang hindi tumitigil ang record.</td></tr>
+      <tr><td><span class="glyph">&minus;</span> / <span class="glyph">+</span></td><td>Bagalan o bilisan ng 10 wpm, kahit nasa gitna ka na.</td></tr>
+      <tr><td><span class="glyph">&#8644;</span>Palit</td><td>Harap o likod na camera. Itigil muna ang record.</td></tr>
+      <tr><td><span class="glyph">&#10005;</span>Isara</td><td>Balik sa Linya.</td></tr>
+    </table>
+  </div>
+
+  <div class="note">
+    <span class="lbl en">The text is not in the video</span>
+    <span class="lbl tl">Wala sa video ang text</span>
+    <p class="en">The script sits on your screen, not inside the file &mdash; exactly as it should. What you upload is clean footage of you talking, with no words across your face.</p>
+    <p class="tl">Nasa screen mo lang ang script, wala sa loob ng file &mdash; tama lang iyon. Ang ia-upload mo ay malinis na video ng pagsasalita mo, walang nakaharang na salita sa mukha mo.</p>
+  </div>
+</section>
+
+<!-- ============ ORGANIZING ============ -->
+<section>
+  <h2 class="en">Folders, search, and backup</h2>
+  <h2 class="tl">Folder, hanapan, at backup</h2>
+
+  <p class="en">Press and hold any script for its menu: play, edit, duplicate, move to a folder, or delete. Duplicating is how you test two versions of an opening line against each other.</p>
+  <p class="tl">Pindutin nang matagal ang kahit anong script para lumabas ang menu: play, edit, duplicate, ilipat sa folder, o burahin. Ang duplicate ang gamitin mo kung gusto mong subukan ang dalawang bersyon ng panimula.</p>
+
+  <p class="en">The search box at the top looks inside the scripts too, not just the titles — so you can find a line you half-remember.</p>
+  <p class="tl">Ang search box sa itaas ay naghahanap din sa loob ng mga script, hindi lang sa pamagat — kaya mahahanap mo ang linyang malabo mo nang natatandaan.</p>
+
+  <div class="note">
+    <span class="lbl en">Back up before you change phones</span>
+    <span class="lbl tl">Mag-backup bago magpalit ng phone</span>
+    <p class="en">Settings &rarr; <strong>I-export lahat</strong> writes a single file with every script and folder in it. Send it to yourself, then use <strong>I-import</strong> on the new phone. There is no cloud copy — this file is the only copy.</p>
+    <p class="tl">Settings &rarr; <strong>I-export lahat</strong> ay gumagawa ng isang file na naglalaman ng lahat ng script at folder. Ipadala mo sa sarili mo, tapos <strong>I-import</strong> sa bagong phone. Walang kopya sa cloud — ang file na ito ang tanging kopya.</p>
+  </div>
+</section>
+
+<!-- ============ TIPS ============ -->
+<section>
+  <h2 class="en">Getting it to look natural</h2>
+  <h2 class="tl">Para natural ang dating</h2>
+
+  <ul class="en">
+    <li><strong>Put the camera as close to the text as you can.</strong> The further your eyes are from the lens, the more obvious the reading. A phone stand right behind your camera phone is the cheapest fix.</li>
+    <li><strong>Write the way you talk.</strong> Read the script out loud once before recording. Anything you stumble on, rewrite — that is a sentence you would never actually say.</li>
+    <li><strong>Slow down more than feels right.</strong> Almost everyone sets the speed too fast on their first try. 130&ndash;140 wpm sounds calm and confident on camera.</li>
+    <li><strong>Use <code>//</code> generously.</strong> The pauses are what make it sound like thinking instead of reading.</li>
+    <li><strong>Keep hooks short.</strong> Your first line should be under 15 words. Use the duration number — if the opening takes more than 4 seconds, it is too long for TikTok.</li>
+  </ul>
+
+  <ul class="tl">
+    <li><strong>Ilapit mo ang camera sa text hangga't kaya.</strong> Kapag malayo ang mata mo sa lens, halatang nagbabasa ka. Ang pinakamurang solusyon: phone stand sa likod mismo ng camera phone mo.</li>
+    <li><strong>Isulat mo kung paano ka magsalita.</strong> Basahin mo nang malakas ang script bago mag-record. Kung nautal ka, palitan mo — hindi mo talaga sasabihin ang pangungusap na iyon sa totoong buhay.</li>
+    <li><strong>Bagalan mo pa kaysa sa akala mong tama.</strong> Halos lahat ay masyadong mabilis sa unang subok. Ang 130&ndash;140 wpm ay kalmado at confident ang dating sa camera.</li>
+    <li><strong>Gamitin mo nang madalas ang <code>//</code>.</strong> Ang mga paghinto ang dahilan kung bakit parang nag-iisip ka, hindi nagbabasa.</li>
+    <li><strong>Paikliin ang hook.</strong> Dapat wala pang 15 salita ang unang linya mo. Gamitin mo ang numero ng tagal — kung lampas 4 segundo ang panimula, masyado nang mahaba para sa TikTok.</li>
+  </ul>
+</section>
+
+<!-- ============ TROUBLESHOOTING ============ -->
+<section>
+  <h2 class="en">When something is off</h2>
+  <h2 class="tl">Kapag may mali</h2>
+
+  <div class="tablewrap en">
+    <table>
+      <tr><th>What you see</th><th>What to do</th></tr>
+      <tr><td>Volume keys do nothing</td><td>Check Settings &rarr; <strong>Volume keys = kontrol</strong> is on. The very first press after opening a script still changes the phone volume; every press after that goes to the script.</td></tr>
+      <tr><td>Scrolling feels too fast</td><td>Lower the wpm, not the text size. Size changes never affect timing.</td></tr>
+      <tr><td>Text runs off the screen</td><td>Raise the Margin slider and lower the text size.</td></tr>
+      <tr><td>The script ended early</td><td>It stops when the last line reaches the orange focus line. Add a blank line at the end if you want more room.</td></tr>
+      <tr><td>Scripts disappeared</td><td>Reinstalling over the same app keeps your data. A full uninstall wipes it — that is what the export file is for.</td></tr>
+    </table>
+  </div>
+
+  <div class="tablewrap tl">
+    <table>
+      <tr><th>Ang nakikita mo</th><th>Ang gawin mo</th></tr>
+      <tr><td>Walang nangyayari sa volume keys</td><td>Tingnan sa Settings kung naka-on ang <strong>Volume keys = kontrol</strong>. Ang pinaka-unang pindot pagkabukas ng script ay nagpapalit pa rin ng volume ng phone; lahat ng sumunod ay para na sa script.</td></tr>
+      <tr><td>Masyadong mabilis gumalaw</td><td>Ibaba ang wpm, hindi ang laki ng text. Walang epekto sa timing ang laki.</td></tr>
+      <tr><td>Lumalabas sa screen ang text</td><td>Itaas ang Margin slider at ibaba ang laki ng text.</td></tr>
+      <tr><td>Maagang natapos ang script</td><td>Humihinto ito kapag umabot ang huling linya sa orange na focus line. Magdagdag ka ng blangkong linya sa dulo kung gusto mo ng mas mahabang puwang.</td></tr>
+      <tr><td>Nawala ang mga script</td><td>Kung nag-install ka lang ulit sa ibabaw ng luma, ligtas ang data mo. Kapag na-uninstall nang buo, mabubura ito — kaya nga may export file.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ ROADMAP ============ -->
+<section>
+  <h2 class="en">What is next</h2>
+  <h2 class="tl">Ano ang susunod</h2>
+
+  <p class="en">So you know what to expect — these are planned, not missing by accident.</p>
+  <p class="tl">Para alam mo kung ano ang aasahan — nakaplano ang mga ito, hindi nakalimutan.</p>
+
+  <ul class="soon en">
+    <li><span class="dot next"></span><span><strong>Everything on the original plan now ships.</strong> What comes next is up to you &mdash; a Play Store release, a paid unlock, or whatever the first real users ask for.</span></li>
+  </ul>
+
+  <ul class="soon tl">
+    <li><span class="dot next"></span><span><strong>Kumpleto na ang lahat ng nasa orihinal na plano.</strong> Ikaw na ang bahala sa susunod &mdash; Play Store, bayad na unlock, o kung ano man ang hingin ng unang totoong gumagamit.</span></li>
+  </ul>
+</section>
+
+<footer>
+  <div class="rule"></div>
+  <p class="en">Linya v1.5 &middot; Everything stays on your phone. No account, no subscription. Only the AI rewriter goes online, with your own key.</p>
+  <p class="tl">Linya v1.5 &middot; Lahat ay nananatili sa cellphone mo. Walang account, walang bayad kada buwan. Ang AI rewriter lang ang kumakabit sa internet, gamit ang sarili mong key.</p>
+</footer>
+
+</main>
+
+<script>
+(function () {
+  var body = document.body;
+  var en = document.getElementById("btnEn");
+  var tl = document.getElementById("btnTl");
+  function set(lang) {
+    body.className = "lang-" + lang;
+    en.setAttribute("aria-pressed", String(lang === "en"));
+    tl.setAttribute("aria-pressed", String(lang === "tl"));
+    document.documentElement.lang = lang === "tl" ? "fil" : "en";
+    try { localStorage.setItem("linya_manual_lang", lang); } catch (e) {}
+  }
+  en.addEventListener("click", function () { set("en"); });
+  tl.addEventListener("click", function () { set("tl"); });
+  var saved = null;
+  try { saved = localStorage.getItem("linya_manual_lang"); } catch (e) {}
+  set(saved === "tl" ? "tl" : "en");
+})();
+</script>

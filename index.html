@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linya — Teleprompter para sa Pinoy content creator</title>
+<meta name="description" content="Gumagalaw ang script mo habang nagsasalita ka. Kayang lumutang sa ibabaw ng Facebook Live. Isang beses lang ang bayad, ₱299.">
+<meta name="theme-color" content="#0A0C10">
+<meta property="og:title" content="Linya — Basahin mo lang, huwag mo nang isaulo">
+<meta property="og:description" content="Teleprompter na kayang lumutang sa ibabaw ng Facebook Live. ₱299 isang beses lang.">
+<meta property="og:type" content="website">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;700&family=JetBrains+Mono:wght@600&display=swap">
+
+<style>
+:root{
+  --bg:#0A0C10;
+  --surface:#141821;
+  --surface2:#1B2029;
+  --line:#252B36;
+  --txt:#EDEFF3;
+  --dim:#8E96A3;
+  --faint:#5E6673;
+  --accent:#FF7A45;
+  --amber:#FFC24B;
+  --ok:#4ADE80;
+  --grad:linear-gradient(135deg,#FF7A45,#FFC24B);
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--txt);
+  font-family:var(--body);font-size:16.5px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+a{color:var(--amber)}
+
+.wrap{max-width:34rem;margin:0 auto;padding:0 22px}
+
+/* ---------------- nav ---------------- */
+nav{
+  position:sticky;top:0;z-index:40;
+  background:rgba(10,12,16,.9);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo i{width:6px;height:24px;border-radius:3px;background:var(--grad);
+  box-shadow:0 0 14px rgba(255,122,69,.55)}
+.logo b{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.5px}
+.pill{
+  font-size:12.5px;font-weight:700;padding:6px 13px;border-radius:999px;
+  border:1px solid rgba(255,122,69,.4);background:rgba(255,122,69,.12);color:var(--accent);
+}
+
+/* ---------------- hero ---------------- */
+header{padding:52px 0 8px;text-align:center}
+h1{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(38px,10.5vw,54px);line-height:1.02;letter-spacing:-.035em;
+  margin:0 0 16px;text-wrap:balance;
+}
+h1 .lit{background:var(--grad);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent}
+.lede{font-size:18px;color:var(--dim);margin:0 auto 26px;max-width:26rem;text-wrap:balance}
+
+.cta{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;max-width:20rem;height:58px;border-radius:16px;
+  background:var(--grad);color:#1A1206;text-decoration:none;
+  font-weight:700;font-size:17px;
+  box-shadow:0 12px 30px rgba(255,122,69,.28);
+}
+.cta:active{transform:scale(.985)}
+.cta-note{font-size:13px;color:var(--faint);margin:12px 0 0}
+
+/* ---------------- phone mock ---------------- */
+.stage{padding:38px 0 10px;display:flex;justify-content:center}
+.phone{
+  width:250px;border-radius:34px;padding:9px;
+  background:#1A1E27;border:1px solid #2C333F;
+  box-shadow:0 30px 70px rgba(0,0,0,.6);
+}
+.screen{
+  position:relative;height:440px;border-radius:26px;overflow:hidden;background:#000;
+}
+/* mock live video behind */
+.live{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(120% 70% at 50% 0%, #2A3242 0%, #12161E 60%, #0A0C10 100%);
+}
+.live::after{
+  content:"";position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
+  width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%, #4A5468, #29313F);
+  box-shadow:0 20px 40px rgba(0,0,0,.5);
+}
+.livebar{
+  position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:6px;
+  font-size:10px;font-weight:700;letter-spacing:.06em;
+  background:#E23B4E;color:#fff;padding:4px 9px;border-radius:5px;z-index:3;
+}
+.livebar span{width:5px;height:5px;border-radius:50%;background:#fff;
+  animation:blip 1.4s infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.3}}
+.comments{
+  position:absolute;left:12px;bottom:14px;right:70px;z-index:3;
+  display:flex;flex-direction:column;gap:6px;
+}
+.comments div{
+  font-size:9.5px;color:rgba(255,255,255,.72);
+  background:rgba(0,0,0,.42);border-radius:9px;padding:4px 8px;width:fit-content;
+}
+
+/* the Linya overlay itself */
+.ovl{
+  position:absolute;left:9px;right:9px;top:44px;z-index:5;
+  height:168px;border-radius:15px;overflow:hidden;
+  background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(2px);
+}
+.ovl-bar{
+  display:flex;align-items:center;gap:7px;padding:7px 10px;
+  font-size:8.5px;color:#B9BEC8;border-bottom:1px solid rgba(255,255,255,.08);
+}
+.ovl-bar b{flex:1;font-weight:600}
+.ovl-bar i{font-style:normal;color:#E6E9EF}
+.ovl-view{position:relative;height:132px;overflow:hidden}
+.ovl-flow{
+  position:absolute;left:0;right:0;padding:0 11px;
+  font-size:13.5px;line-height:1.5;font-weight:700;color:#fff;
+  animation:roll 15s linear infinite;
+}
+.ovl-flow em{font-style:normal;color:var(--amber)}
+@keyframes roll{
+  0%{transform:translateY(60px)}
+  100%{transform:translateY(-190px)}
+}
+.ovl-focus{
+  position:absolute;left:0;right:0;top:42px;height:0;
+  border-top:1px solid rgba(255,122,69,.6);z-index:2;
+}
+@media (prefers-reduced-motion:reduce){
+  .ovl-flow{animation:none;transform:translateY(6px)}
+  .livebar span{animation:none}
+}
+
+.caption{
+  text-align:center;font-size:13.5px;color:var(--faint);
+  margin:20px auto 0;max-width:22rem;
+}
+
+/* ---------------- sections ---------------- */
+section{padding:56px 0}
+.eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 12px;
+}
+h2{
+  font-family:var(--display);font-weight:800;font-size:clamp(26px,6.5vw,33px);
+  line-height:1.12;letter-spacing:-.025em;margin:0 0 14px;text-wrap:balance;
+}
+.sect-lede{color:var(--dim);margin:0 0 26px;font-size:16.5px}
+
+.divider{height:1px;background:var(--line);margin:0}
+
+/* feature list */
+.feats{display:flex;flex-direction:column;gap:12px}
+.feat{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:18px 19px;
+}
+.feat h3{font-family:var(--display);font-weight:600;font-size:17.5px;margin:0 0 6px;
+  letter-spacing:-.01em}
+.feat p{margin:0;color:var(--dim);font-size:15px;line-height:1.55}
+.feat .ic{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:34px;border-radius:10px;margin-bottom:12px;
+  background:rgba(255,122,69,.14);color:var(--accent);font-size:17px;
+}
+
+/* pricing */
+.plans{display:flex;flex-direction:column;gap:14px}
+.plan{
+  border:1px solid var(--line);border-radius:18px;padding:22px 20px;background:var(--surface);
+}
+.plan.pro{
+  border-color:rgba(255,122,69,.5);
+  background:linear-gradient(160deg,rgba(255,122,69,.11),rgba(255,194,75,.04)),var(--surface);
+  position:relative;
+}
+.plan .tag{
+  position:absolute;top:-11px;right:18px;
+  font-size:11px;font-weight:700;letter-spacing:.05em;
+  background:var(--grad);color:#1A1206;padding:5px 11px;border-radius:999px;
+}
+.plan h3{font-family:var(--display);font-weight:600;font-size:18px;margin:0 0 4px}
+.price{font-family:var(--display);font-weight:800;font-size:40px;letter-spacing:-1.5px;
+  line-height:1.1;margin:6px 0 2px}
+.plan.pro .price{background:var(--grad);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent}
+.price-sub{font-size:13.5px;color:var(--faint);margin:0 0 16px}
+.price-sub s{opacity:.7}
+.plan ul{list-style:none;margin:0;padding:0}
+.plan li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;
+  font-size:15px;color:var(--dim);line-height:1.45}
+.plan li b{color:var(--txt);font-weight:600}
+.plan .tick{color:var(--ok);flex:none;font-weight:800}
+
+/* steps */
+.steps{list-style:none;counter-reset:s;padding:0;margin:0;
+  display:flex;flex-direction:column;gap:20px}
+.steps li{display:flex;gap:15px;counter-increment:s}
+.steps li::before{
+  content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;
+  display:grid;place-items:center;font-family:var(--mono);font-size:13px;
+  background:var(--grad);color:#1A1206;
+}
+.steps b{display:block;font-size:16px;margin-bottom:3px}
+.steps p{margin:0;color:var(--dim);font-size:14.5px;line-height:1.55}
+
+.gcash{
+  background:var(--surface2);border:1px solid var(--line);border-radius:16px;
+  padding:18px 20px;margin-top:24px;
+}
+.gcash .row{display:flex;justify-content:space-between;gap:14px;padding:6px 0;font-size:15px}
+.gcash .row span{color:var(--faint)}
+.gcash .row b{font-weight:700;text-align:right}
+.gcash .row.big b{font-size:19px;color:var(--amber);font-family:var(--display)}
+
+/* faq */
+details{
+  border:1px solid var(--line);border-radius:14px;background:var(--surface);
+  margin-bottom:10px;overflow:hidden;
+}
+summary{
+  list-style:none;cursor:pointer;padding:16px 46px 16px 18px;position:relative;
+  font-weight:700;font-size:15.5px;
+}
+summary::-webkit-details-marker{display:none}
+summary::after{
+  content:"";position:absolute;right:19px;top:50%;margin-top:-5px;
+  width:8px;height:8px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);
+  transform:rotate(45deg);transition:transform .18s;
+}
+details[open] summary::after{transform:rotate(-135deg);margin-top:-1px}
+details[open] summary{color:var(--accent)}
+details p{margin:0;padding:0 18px 17px;color:var(--dim);font-size:15px;line-height:1.6}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:34px 0 46px;text-align:center}
+footer p{margin:0 0 8px;color:var(--faint);font-size:14px}
+footer a{color:var(--dim);text-decoration:none;border-bottom:1px solid var(--line)}
+
+.final{text-align:center;padding-bottom:64px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo"><i></i><b>Linya</b></div>
+    <span class="pill">₱299 &middot; unang 100</span>
+  </div>
+</nav>
+
+<header class="wrap">
+  <h1>Basahin mo lang.<br><span class="lit">Huwag mo nang isaulo.</span></h1>
+  <p class="lede">Teleprompter para sa cellphone. Gumagalaw ang script mo habang
+  nagsasalita ka — kaya wala nang kalimutan, wala nang paulit-ulit na retake.</p>
+  <a class="cta" href="Linya.apk" download>⬇ I-download ang Linya</a>
+  <p class="cta-note">Android · 6.7 MB · libreng subukan</p>
+</header>
+
+<div class="stage">
+  <div class="phone">
+    <div class="screen">
+      <div class="live"></div>
+      <div class="livebar"><span></span>LIVE</div>
+
+      <div class="ovl">
+        <div class="ovl-bar"><b>Linya · 150 wpm</b><i>◐</i><i>−</i><i>▶</i><i>+</i><i>✕</i></div>
+        <div class="ovl-view">
+          <div class="ovl-focus"></div>
+          <div class="ovl-flow">
+            Hi mga ka-Linya! Salamat sa pagsali ngayong gabi.<br><br>
+            Ipapakita ko ang bagong <em>chili garlic oil</em> —<br><br>
+            <em>tatlong bote</em> lang ang natitira.<br><br>
+            Mag-comment kayo ng MINE.
+          </div>
+        </div>
+      </div>
+
+      <div class="comments">
+        <div>Ate mine po 3 ❤️</div>
+        <div>Ilan pa po natitira?</div>
+        <div>Mine 2 po sis</div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="caption">Nakapatong ang script mo sa ibabaw ng Facebook Live.
+Tuloy ka lang sa pagbebenta.</p>
+
+<section class="wrap">
+  <p class="eyebrow">Ang totoong dahilan</p>
+  <h2>Ito ang hindi kayang gawin ng teleprompter sa iPhone.</h2>
+  <p class="sect-lede">Sa iPhone, bawal lumabas ang app sa sarili nitong screen. Kaya kung
+  nag-live ka, wala ka nang makikitang script. Sa Android, kaya ng Linya na lumutang sa
+  ibabaw ng Facebook Live, TikTok Live, o kahit anong camera app —
+  nailipat mo, napalaki mo, at napapa-aninag mo para makita mo pa rin ang mga comment.</p>
+</section>
+
+<div class="divider"></div>
+
+<section class="wrap">
+  <p class="eyebrow">Ano ang nasa loob</p>
+  <h2>Gawa para sa taong nagsasalita sa harap ng camera araw-araw.</h2>
+
+  <div class="feats">
+    <div class="feat">
+      <span class="ic">◧</span>
+      <h3>Live mode</h3>
+      <p>Lumulutang ang script sa ibabaw ng ibang app. I-drag para ilipat, hilahin ang
+      ibaba para palakihin, at gawing aninag para hindi matakpan ang mga comment.</p>
+    </div>
+    <div class="feat">
+      <span class="ic">⏺</span>
+      <h3>Mag-record sa loob mismo</h3>
+      <p>Hindi mo na kailangan ng pangalawang cellphone. Nakapatong ang script sa
+      viewfinder, at malinis na MP4 ang napupunta sa Gallery mo — walang salitang
+      nakaharang sa mukha mo.</p>
+    </div>
+    <div class="feat">
+      <span class="ic">🎤</span>
+      <h3>Sinusundan ang boses mo</h3>
+      <p>Sa halip na habulin mo ang teksto, ang teksto ang susunod sa iyo. Huminto ka para
+      mag-isip — maghihintay ito. Bumilis ka — sasabay ito. Naiintindihan nito ang Taglish.</p>
+    </div>
+    <div class="feat">
+      <span class="ic">⏱</span>
+      <h3>Kasya sa 60 segundo</h3>
+      <p>Sabihin mo ang target — 30s para sa ad, 60s para sa TikTok, 90s para sa Reels —
+      at sasabihin nito kung kasya ka, at kung ilang salita ang dapat bawasan kung hindi.</p>
+    </div>
+    <div class="feat">
+      <span class="ic">✦</span>
+      <h3>Inaayos ng AI ang script mo</h3>
+      <p>I-paste ang magulo mong notes at gagawin itong madaling basahin nang malakas.
+      Taglish pa rin ang Taglish mo, at hindi ito mag-iimbento ng presyong hindi mo sinabi.</p>
+    </div>
+    <div class="feat">
+      <span class="ic">📊</span>
+      <h3>Alamin ang totoong bilis mo</h3>
+      <p>Sinusukat ang bawat pagbasa: gaano ka katagal, gaano ka kabilis, at ilang beses
+      mong sinabi ang “ah”, “eh”, o “parang”. Ikumpara ang mga take, piliin ang pinakamaganda.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="wrap">
+  <p class="eyebrow">Presyo</p>
+  <h2>Isang beses lang. Walang bayad kada buwan.</h2>
+  <p class="sect-lede">Ang katulad nitong app sa ibang bansa ay $9.99 kada buwan —
+  mga ₱580 buwan-buwan, ₱6,900 sa isang taon.</p>
+
+  <div class="plans">
+    <div class="plan">
+      <h3>Libre habambuhay</h3>
+      <div class="price">₱0</div>
+      <p class="price-sub">Walang expiry, walang account</p>
+      <ul>
+        <li><span class="tick">✓</span><span>Buong prompter — bilis, laki, kulay, mirror</span></li>
+        <li><span class="tick">✓</span><span>Marka ng paghinga at diin</span></li>
+        <li><span class="tick">✓</span><span>Target na tagal at bilang ng salita</span></li>
+        <li><span class="tick">✓</span><span>Folder, hanapan, backup</span></li>
+        <li><span class="tick">✓</span><span><b>AI script rewriter</b></span></li>
+        <li><span class="tick">✓</span><span>5 libreng subok sa lahat ng Pro</span></li>
+      </ul>
+    </div>
+
+    <div class="plan pro">
+      <span class="tag">UNANG 100</span>
+      <h3>Linya Pro</h3>
+      <div class="price">₱299</div>
+      <p class="price-sub">Isang beses lang &middot; <s>₱499</s> pagkatapos ng unang 100</p>
+      <ul>
+        <li><span class="tick">✓</span><span><b>Live mode</b> — lumutang sa FB at TikTok</span></li>
+        <li><span class="tick">✓</span><span><b>Mag-record ng video</b> sa loob ng app</span></li>
+        <li><span class="tick">✓</span><span><b>Sundan ang boses ko</b></span></li>
+        <li><span class="tick">✓</span><span><b>Mga take</b> at bilang ng pansalit</span></li>
+        <li><span class="tick">✓</span><span>Lahat ng update, habambuhay</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="wrap">
+  <p class="eyebrow">Paano bumili</p>
+  <h2>GCash lang. Walang credit card.</h2>
+
+  <ol class="steps">
+    <li><div><b>I-download at subukan muna</b>
+      <p>Libre ang app. May 5 libreng subok ka sa lahat ng Pro features — subukan mo muna
+      ang Live mode sa totoong live mo bago ka magdesisyon.</p></div></li>
+    <li><div><b>Magpadala ng ₱299 sa GCash</b>
+      <p>Sa app, may makikita kang <b>device code</b>. Ipadala mo ang screenshot ng resibo
+      kasama ang code na iyon.</p></div></li>
+    <li><div><b>Ibabalik namin ang unlock code mo</b>
+      <p>Ilalagay mo ito sa Settings, at bukas na ang lahat habambuhay. Sa telepono mo lang
+      ito gagana — hindi mo kailangan mag-account o mag-internet.</p></div></li>
+  </ol>
+
+  <div class="gcash">
+    <div class="row big"><span>Bayaran</span><b>₱299</b></div>
+    <div class="row"><span>GCash</span><b>0995 786 5698</b></div>
+    <div class="row"><span>Pangalan</span><b>Remegio Asuncion Jr.</b></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="wrap">
+  <p class="eyebrow">Mga tanong</p>
+  <h2>Bago ka pa magtanong.</h2>
+
+  <details open>
+    <summary>May iPhone ako. Gagana ba ito?</summary>
+    <p>Wala pa. Android muna ang Linya, dahil ang pinakamalakas na feature nito — ang
+    paglutang sa ibabaw ng Facebook Live — ay hindi pinapayagan ng iPhone. Kapag marami
+    ang humingi, gagawa kami ng iOS na bersyon nang wala ang feature na iyon.</p>
+  </details>
+
+  <details>
+    <summary>Kailangan ba ng internet?</summary>
+    <p>Hindi. Nasa cellphone mo lang ang mga script mo at gumagana ang lahat kahit walang
+    signal. Dalawang bagay lang ang kumakabit sa internet: ang AI rewriter, at ang
+    pagkilala ng boses.</p>
+  </details>
+
+  <details>
+    <summary>May bayad ba kada buwan?</summary>
+    <p>Wala. Isang bayad lang, tapos sa iyo na habambuhay pati ang mga susunod na update.
+    Walang subscription, walang mag-e-expire, walang account na gagawin.</p>
+  </details>
+
+  <details>
+    <summary>Bakit sariling API key ang kailangan sa AI?</summary>
+    <p>Para hindi ka doblehin ng singil. Libre ang AI rewriter sa Linya — sa Anthropic ka
+    direktang magbabayad ng ginamit mo, mga ilang piso lang kada rewrite. Kung ayaw mo,
+    huwag mo lang gamitin; buo pa rin ang app.</p>
+  </details>
+
+  <details>
+    <summary>Mapapasa ko ba ang unlock code ko sa kaibigan?</summary>
+    <p>Hindi. Nakatali ang bawat code sa iisang telepono. Kung ipapasa mo, hindi ito
+    tatanggapin ng ibang device. Pero kung magpapalit ka ng telepono, sabihan mo lang kami
+    at bibigyan ka ng bago — walang dagdag na bayad.</p>
+  </details>
+
+  <details>
+    <summary>Nasa Play Store ba ito?</summary>
+    <p>Papunta pa. Sa ngayon, i-download mo ang APK dito. Hihingi ang Android ng permiso
+    na mag-install mula sa labas ng Play Store — normal lang iyon, i-on mo lang para sa
+    browser mo.</p>
+  </details>
+</section>
+
+<section class="wrap final">
+  <h2>Ang linya mo, nasa harap mo.</h2>
+  <p class="sect-lede">Libreng i-download. Subukan mo sa susunod mong live.</p>
+  <a class="cta" href="Linya.apk" download>⬇ I-download ang Linya</a>
+  <p class="cta-note">Android 7.0 pataas · 6.7 MB</p>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Linya &middot; Alam mo na ang sasabihin mo.</p>
+    <p><a href="privacy.html">Privacy Policy</a> &nbsp;·&nbsp; <a href="manual.html">Gabay</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
