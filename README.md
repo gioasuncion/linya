@@ -3,7 +3,7 @@
 Teleprompter para sa Pinoy content creator. Gumagalaw ang script mo habang nagsasalita ka,
 at kayang lumutang sa ibabaw ng Facebook Live o TikTok Live.
 
-**Live site:** https://gioasuncion.github.io/linya/
+**Live site:** https://linya.live
 
 Ang repo na ito ay ang landing page at ang APK download. Ang source ng app mismo
 ay nasa hiwalay na proyekto.
