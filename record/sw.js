@@ -1,7 +1,7 @@
 "use strict";
 
 // Kapag nagdagdag ng file sa app, idagdag din dito at itaas ang numero ng cache.
-var CACHE_NAME = "linya-teleprompter-v2";
+var CACHE_NAME = "linya-teleprompter-v3";
 var APP_FILES = [
   "./", "./index.html", "./manifest.webmanifest",
   "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"

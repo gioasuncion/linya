@@ -220,6 +220,8 @@
     .range-row output { text-align: right; font-variant-numeric: tabular-nums; }
     input[type="range"] { width: 100%; accent-color: var(--accent); }
 
+    .speed-help { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+
     .control-row { margin-top: 12px; }
     .control-row button { min-height: 46px; }
     .icon-button { min-width: 46px; font-size: 18px; }
@@ -291,6 +293,35 @@
       bottom: calc(18px + var(--safe-bottom));
       margin: 0;
     }
+    /* May puwang sa itaas para nasa gitna ng kahon ang unang linya, at sa ibaba para umabot doon ang huli. */
+    body.is-recording .prompt-text { padding: 13vh 0 22vh; }
+    .pace-controls { display: none; }
+    body.is-recording .pace-controls {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(104px + var(--safe-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .pace-controls button {
+      min-width: 112px;
+      min-height: 48px;
+      border: 1px solid rgb(255 255 255 / 30%);
+      border-radius: 12px;
+      background: rgb(0 0 0 / 60%);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pace-controls output {
+      min-width: 44px;
+      font-size: 20px;
+      font-weight: 750;
+      text-align: center;
+      text-shadow: 0 1px 3px #000;
+    }
     .tap-hint { display: none; }
     body.is-recording .tap-hint {
       display: block;
@@ -352,6 +383,11 @@
         <span class="recording-dot"></span>
         <span id="recordingTime">00:00</span>
       </div>
+      <div class="pace-controls" id="paceControls">
+        <button id="slower" type="button">− Bagalan</button>
+        <output id="livePace">50</output>
+        <button id="faster" type="button">+ Bilisan</button>
+      </div>
       <div class="tap-hint" id="tapHint">I-tap ang screen para i-pause o ituloy ang script</div>
     </section>
 
@@ -359,14 +395,15 @@
       <div class="settings-heading"><strong>Ayusin ang pagbasa</strong></div>
       <div class="range-row">
         <label for="speed">Bilis</label>
-        <input id="speed" type="range" min="0" max="60" value="18">
-        <output id="speedValue">18</output>
+        <input id="speed" type="range" min="30" max="160" step="5" value="50" aria-describedby="speedHelp">
+        <output id="speedValue">50</output>
       </div>
       <div class="range-row">
         <label for="fontSize">Laki</label>
         <input id="fontSize" type="range" min="18" max="38" value="23">
         <output id="fontValue">23</output>
       </div>
+      <p class="speed-help" id="speedHelp">Bilang ng salita bawat minuto. 40–55 malumanay, 60–80 katamtaman, 90 pataas mabilis.</p>
     </section>
 
     <div class="control-row">
@@ -384,6 +421,8 @@
       "use strict";
 
       var SCRIPT_KEY = "linya_teleprompter_script";
+      var PACE_KEY = "linya_teleprompter_wpm";
+      var START_HOLD_MS = 2000;
       var video = document.getElementById("preview");
       var placeholder = document.getElementById("cameraPlaceholder");
       var scriptInput = document.getElementById("scriptInput");
@@ -409,6 +448,8 @@
       var scrollFrame = 0;
       var lastFrameTime = 0;
       var scrollPosition = 0;
+      var pixelsPerSecond = 0;
+      var holdUntil = 0;
       var wakeLock = null;
       var startedAt = 0;
       var timer = 0;
@@ -450,16 +491,17 @@
         return "Huminga muna bago ang susunod na linya.";
       }
 
-      function appendPromptSegment(sentence, analysis, pause) {
+      // Tono lang ang ipinapakita sa script; nasa "Gabay sa pagbasa" ang buong paliwanag.
+      function appendPromptSegment(sentence, analysis) {
         var segment = document.createElement("div");
         segment.className = "prompt-segment";
         var cue = document.createElement("span");
         cue.className = "prompt-cue";
-        cue.textContent = analysis.tone + " · " + pause;
+        cue.textContent = analysis.tone;
         var line = document.createElement("div");
         line.className = "prompt-line";
         line.textContent = sentence;
-        segment.appendChild(cue);
+        if (analysis.tone !== "Natural") segment.appendChild(cue);
         segment.appendChild(line);
         promptText.appendChild(segment);
       }
@@ -477,7 +519,7 @@
           sentences.forEach(function (sentence) {
             var analysis = analyzeSentence(sentence);
             var pause = pauseCue(sentence);
-            appendPromptSegment(sentence, analysis, pause);
+            appendPromptSegment(sentence, analysis);
             var item = document.createElement("li");
             item.className = "guide-item";
             var label = document.createElement("b");
@@ -492,6 +534,7 @@
             guideList.appendChild(item);
           });
         }
+        updatePace();
         try {
           localStorage.setItem(SCRIPT_KEY, scriptInput.value);
         } catch (error) {
@@ -516,6 +559,8 @@
         }
         cancelAnimationFrame(scrollFrame);
         if (promptOverlay.scrollTop + promptOverlay.clientHeight >= promptOverlay.scrollHeight - 1) resetScroll();
+        updatePace();
+        if (!scrollPosition) holdUntil = performance.now() + START_HOLD_MS;
         isScrolling = true;
         scrollToggle.textContent = "Ⅱ I-pause ang scroll";
         lastFrameTime = 0;
@@ -528,6 +573,24 @@
         cancelAnimationFrame(scrollFrame);
       }
 
+      // Salita bawat minuto ang batayan, kaya hindi nagbabago ang bilis ng pagbasa kahit palakihin ang letra.
+      function updatePace() {
+        var words = (scriptInput.value.match(/\S+/g) || []).length;
+        var first = promptText.firstElementChild;
+        var last = promptText.lastElementChild;
+        if (!words || !first) { pixelsPerSecond = 0; return; }
+        var height = last.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
+        pixelsPerSecond = height / (words / Number(speedInput.value) * 60);
+      }
+
+      function setPace(value) {
+        speedInput.value = value;
+        document.getElementById("speedValue").value = speedInput.value;
+        document.getElementById("livePace").value = speedInput.value;
+        updatePace();
+        try { localStorage.setItem(PACE_KEY, speedInput.value); } catch (error) { /* hindi kritikal */ }
+      }
+
       function resetScroll() {
         scrollPosition = 0;
         promptOverlay.scrollTop = 0;
@@ -535,9 +598,9 @@
 
       function scrollStep(timestamp) {
         if (!isScrolling) return;
-        if (lastFrameTime) {
+        if (lastFrameTime && timestamp >= holdUntil) {
           // Hiwalay na bilang: nira-round ng browser ang scrollTop, kaya nawawala ang maliliit na usad.
-          scrollPosition += (timestamp - lastFrameTime) * Number(speedInput.value) / 1000;
+          scrollPosition += (timestamp - lastFrameTime) * pixelsPerSecond / 1000;
           promptOverlay.scrollTop = scrollPosition;
         }
         lastFrameTime = timestamp;
@@ -751,12 +814,19 @@
         else startRecording();
       });
       speedInput.addEventListener("input", function () {
-        document.getElementById("speedValue").value = speedInput.value;
+        setPace(speedInput.value);
       });
+      document.getElementById("paceControls").addEventListener("click", function (event) {
+        event.stopPropagation(); // para hindi ma-pause ang script kapag nag-a-adjust
+        if (event.target.id === "slower") setPace(Number(speedInput.value) - 5);
+        if (event.target.id === "faster") setPace(Number(speedInput.value) + 5);
+      });
+      window.addEventListener("resize", updatePace);
       fontInput.addEventListener("input", function () {
         var size = Number(fontInput.value);
         promptText.style.fontSize = size + "px";
         document.getElementById("fontValue").value = size;
+        updatePace();
       });
       window.addEventListener("beforeunload", function (event) {
         if (recorder && recorder.state === "recording") event.preventDefault();
@@ -765,8 +835,10 @@
         if (!document.hidden && recorder && recorder.state === "recording") keepScreenOn();
       });
 
+      var savedPace = "";
+      try { savedPace = localStorage.getItem(PACE_KEY) || ""; } catch (error) { /* gamitin ang default */ }
       updatePrompt();
-      document.getElementById("speedValue").value = speedInput.value;
+      setPace(savedPace || speedInput.value);
       document.getElementById("fontValue").value = fontInput.value;
       if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
         navigator.serviceWorker.register("./sw.js").catch(function () {
