@@ -254,9 +254,18 @@
 
     .notice b { color: var(--text); }
     .message { min-height: 20px; margin: 8px 2px 0; color: #ffb6a1; font-size: 12px; }
-    .download-link { display: none; margin-top: 10px; text-align: center; }
-    .download-link.visible { display: block; }
-    .download-link a { color: #ffc45a; font-weight: 700; }
+    .videos { margin-top: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 14px; }
+    .videos h2 { margin: 0 0 2px; font-size: 14px; }
+    .videos > p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+    .video-item + .video-item { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+    .video-item video { height: auto; max-height: 46vh; border-radius: 12px; background: #000; object-fit: contain; transform: none; }
+    .video-info { margin: 6px 0 8px; color: var(--muted); font-size: 12px; }
+    .video-actions { display: flex; gap: 8px; }
+    .video-actions button { min-height: 46px; flex: 1; border: 1px solid var(--line); border-radius: 12px; background: #292c33; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .video-actions .save { flex: 1.6; border: 0; background: #ffc45a; color: #1a1206; }
+    .video-actions .delete { flex: 0 0 auto; padding: 0 12px; color: #ffb6a1; font-weight: 500; }
+    .browser-warning { margin-bottom: 14px; border: 1px solid var(--red); border-radius: 14px; padding: 12px 14px; font-size: 13px; }
+    .browser-warning a { display: block; margin-top: 8px; color: #ffc45a; font-weight: 700; }
 
     /* Habang nagre-record: buong screen ang camera, at nasa itaas ang script
        para malapit sa lens ang tingin. */
@@ -266,7 +275,8 @@
     body.is-recording .settings,
     body.is-recording .notice,
     body.is-recording .message,
-    body.is-recording .download-link,
+    body.is-recording .videos,
+    body.is-recording .browser-warning,
     body.is-recording .icon-button { display: none; }
     body.is-recording .camera-frame {
       position: fixed;
@@ -352,6 +362,11 @@
       <span class="tagline">Script + video recorder</span>
     </header>
 
+    <div class="browser-warning" id="browserWarning" hidden>
+      <b>Hindi mase-save ang video rito.</b> Nasa loob ka ng Facebook, Messenger o ibang app. Buksan ito sa Chrome.
+      <a id="openInChrome" href="#">Buksan sa Chrome</a>
+    </div>
+
     <section class="script-panel" aria-label="Script">
       <div class="panel-heading">
         <strong>Script mo</strong>
@@ -412,8 +427,12 @@
       <button class="record-button" id="recordButton" type="button" disabled>●  Simulan ang recording</button>
     </div>
     <p class="message" id="message" role="status" aria-live="polite"></p>
-    <p class="notice"><b>Recording lang, hindi live.</b> Hindi kasama sa video ang script o mga button. Kusang mase-save ang video sa Downloads kapag inihinto mo.</p>
-    <div class="download-link" id="downloadArea"></div>
+    <p class="notice"><b>Recording lang, hindi live.</b> Hindi kasama sa video ang script o mga button. Nakatago muna sa app ang bawat video hanggang burahin mo.</p>
+    <section class="videos" id="videosPanel" aria-label="Mga video ko" hidden>
+      <h2>Mga video ko</h2>
+      <p>Nasa loob pa lang ito ng app. Pindutin ang I-save para mapunta sa Downloads ng phone.</p>
+      <div id="videoList"></div>
+    </section>
   </main>
 
   <script>
@@ -437,7 +456,8 @@
       var message = document.getElementById("message");
       var recordingStatus = document.getElementById("recordingStatus");
       var recordingTime = document.getElementById("recordingTime");
-      var downloadArea = document.getElementById("downloadArea");
+      var videosPanel = document.getElementById("videosPanel");
+      var videoList = document.getElementById("videoList");
       var speedInput = document.getElementById("speed");
       var fontInput = document.getElementById("fontSize");
       var stream = null;
@@ -453,7 +473,8 @@
       var wakeLock = null;
       var startedAt = 0;
       var timer = 0;
-      var recordingUrl = "";
+      var unusableTypes = [];
+      var recordingFailed = false;
 
       try {
         scriptInput.value = localStorage.getItem(SCRIPT_KEY) || "";
@@ -633,6 +654,8 @@
           video.srcObject = stream;
           video.classList.toggle("back-camera", facingMode === "environment");
           placeholder.hidden = true;
+          setMessage("Inihahanda ang camera...");
+          await prepareRecorder();
           flipButton.disabled = false;
           recordButton.disabled = false;
           cameraButton.textContent = "✓";
@@ -678,7 +701,43 @@
           "video/webm;codecs=vp8,opus",
           "video/webm",
           "video/mp4"
-        ].find(function (type) { return MediaRecorder.isTypeSupported(type); }) || "";
+        ].find(function (type) { return unusableTypes.indexOf(type) === -1 && MediaRecorder.isTypeSupported(type); }) || "";
+      }
+
+      function recorderOptions(mimeType) {
+        var options = { videoBitsPerSecond: 8000000, audioBitsPerSecond: 128000, videoKeyFrameIntervalDuration: 1000 };
+        if (mimeType) options.mimeType = mimeType;
+        return options;
+      }
+
+      // Ilang segundo bago "magising" ang video encoder sa unang gamit, at tunog lang ang nakukuha habang hindi pa.
+      // Kaya may maikling recording muna na itinatapon. Dito rin nalalaman kung hindi kaya ng phone ang format.
+      async function prepareRecorder() {
+        if (!window.MediaRecorder) return;
+        for (var attempt = 0; attempt < 6; attempt++) {
+          var type = chooseMimeType();
+          if (!type || await testRecording(type)) return;
+          unusableTypes.push(type);
+        }
+      }
+
+      function testRecording(type) {
+        return new Promise(function (resolve) {
+          var size = 0;
+          var test;
+          var giveUp = window.setTimeout(function () { resolve(size > 0); }, 8000);
+          function finish(ok) { window.clearTimeout(giveUp); resolve(ok); }
+          try {
+            test = new MediaRecorder(stream, recorderOptions(type));
+            test.ondataavailable = function (event) { size += event.data.size; };
+            test.onerror = function () { finish(false); };
+            test.onstop = function () { finish(size > 0); };
+            test.start();
+            window.setTimeout(function () { if (test.state !== "inactive") test.stop(); }, 1000);
+          } catch (error) {
+            finish(false);
+          }
+        });
       }
 
       // Pinipigilang mamatay ang screen habang nagbabasa.
@@ -699,16 +758,14 @@
         }
         try {
           var mimeType = chooseMimeType();
-          var options = { videoBitsPerSecond: 8000000, audioBitsPerSecond: 128000 };
-          if (mimeType) options.mimeType = mimeType;
-          recorder = new MediaRecorder(stream, options);
+          recorder = new MediaRecorder(stream, recorderOptions(mimeType));
           chunks = [];
           recorder.ondataavailable = function (event) {
             if (event.data && event.data.size) chunks.push(event.data);
           };
-          recorder.onerror = function () {
-            setMessage("Nagkaroon ng problema habang nagre-record. Subukan ulit.");
-          };
+          recorder.linyaType = mimeType;
+          recordingFailed = false;
+          recorder.onerror = function () { recordingFailed = true; };
           recorder.onstop = finishRecording;
           recorder.start(1000);
           startedAt = Date.now();
@@ -721,7 +778,10 @@
           cameraButton.disabled = true;
           flipButton.disabled = true;
           timer = window.setInterval(function () {
-            recordingTime.textContent = formatTime(Math.floor((Date.now() - startedAt) / 1000));
+            var elapsed = Date.now() - startedAt;
+            recordingTime.textContent = formatTime(Math.floor(elapsed / 1000));
+            // Huwag hayaang magbasa nang matagal kung wala namang nare-record.
+            if (elapsed > 15000 && !chunks.length) stopRecording();
           }, 500);
           resetScroll();
           if (scriptInput.value.trim()) startScroll();
@@ -755,26 +815,160 @@
         saveRecording();
       }
 
-      function saveRecording() {
+      // Mga video na nakatago sa phone (IndexedDB), para hindi mawala kapag hindi natuloy ang download.
+      function videoStore(mode, action) {
+        return new Promise(function (resolve, reject) {
+          var opening = indexedDB.open("linya_videos", 1);
+          opening.onupgradeneeded = function () {
+            opening.result.createObjectStore("videos", { keyPath: "id" });
+          };
+          opening.onerror = function () { reject(opening.error); };
+          opening.onsuccess = function () {
+            var db = opening.result;
+            var transaction = db.transaction("videos", mode);
+            var request = action(transaction.objectStore("videos"));
+            transaction.oncomplete = function () { db.close(); resolve(request.result); };
+            transaction.onabort = function () { db.close(); reject(transaction.error); };
+          };
+        });
+      }
+
+      async function saveRecording() {
         if (!chunks.length) {
-          setMessage("Walang video na na-save. Subukan ulit.");
+          // Tandaan ang format na hindi kaya ng phone, para iba ang gamitin sa susunod.
+          if (recorder.linyaType) unusableTypes.push(recorder.linyaType);
+          setMessage("Walang na-record na video: hindi kaya ng phone ang format. Pinalitan ko na, kaya pindutin ulit ang Simulan ang recording.");
           return;
         }
         var type = recorder.mimeType || "video/webm";
-        var extension = type.indexOf("mp4") !== -1 ? "mp4" : "webm";
-        var blob = new Blob(chunks, { type: type });
-        if (recordingUrl) URL.revokeObjectURL(recordingUrl);
-        recordingUrl = URL.createObjectURL(blob);
-        var fileName = "linya-recording-" + new Date().toISOString().replace(/[:.]/g, "-") + "." + extension;
-        downloadArea.innerHTML = "";
+        var id = Date.now();
+        var item = {
+          id: id,
+          name: "linya-recording-" + new Date(id).toISOString().replace(/[:.]/g, "-") + (type.indexOf("mp4") !== -1 ? ".mp4" : ".webm"),
+          seconds: Math.round((id - startedAt) / 1000),
+          blob: new Blob(chunks, { type: type.split(";")[0] })
+        };
+        chunks = [];
+        var usedType = recorder.linyaType;
+        var card = showVideo(item);
+        videosPanel.scrollIntoView({ block: "start" });
+        if (!await hasPicture(card.querySelector("video"))) {
+          if (usedType) unusableTypes.push(usedType);
+          setMessage("Tunog lang ang nakuha, walang video. Pinalitan ko na ang format, kaya mag-record ulit.");
+          return;
+        }
+        var warning = recordingFailed ? " Nagkaproblema habang nagre-record, kaya i-play muna kung buo." : "";
+        try {
+          await videoStore("readwrite", function (store) { return store.put(item); });
+          if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+          setMessage("Tapos na! I-play ang video sa ibaba, tapos pindutin ang I-save." + warning);
+        } catch (error) {
+          card.dataset.unsaved = "true";
+          setMessage("Hindi maitago ng app ang video (baka puno ang phone). Pindutin agad ang I-save bago isara ang app." + warning);
+        }
+      }
+
+      function hasPicture(player) {
+        return new Promise(function (resolve) {
+          if (player.readyState > 0) return resolve(player.videoWidth > 0);
+          player.addEventListener("loadedmetadata", function () { resolve(player.videoWidth > 0); });
+          player.addEventListener("error", function () { resolve(false); });
+          window.setTimeout(function () { resolve(true); }, 5000); // mabagal lang mag-load; huwag itapon
+        });
+      }
+
+      function downloadVideo(item, url) {
         var link = document.createElement("a");
-        link.href = recordingUrl;
-        link.download = fileName;
-        link.textContent = "I-save ulit ang video";
-        downloadArea.appendChild(link);
-        downloadArea.classList.add("visible");
+        link.href = url;
+        link.download = item.name;
+        document.body.appendChild(link);
         link.click();
-        setMessage("Tapos na ang recording. Hanapin ang video sa Downloads ng phone. Kung wala roon, pindutin ang link sa ibaba bago mag-record ulit.");
+        link.remove();
+      }
+
+      function makeButton(label, className, onClick) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = className;
+        button.textContent = label;
+        button.addEventListener("click", onClick);
+        return button;
+      }
+
+      function showVideo(item) {
+        var url = URL.createObjectURL(item.blob);
+        var card = document.createElement("div");
+        card.className = "video-item";
+
+        var player = document.createElement("video");
+        player.controls = true;
+        player.playsInline = true;
+        player.preload = "metadata";
+        player.src = url;
+
+        var info = document.createElement("p");
+        info.className = "video-info";
+        var details = new Date(item.id).toLocaleString("fil-PH", { dateStyle: "medium", timeStyle: "short" }) +
+          " · " + formatTime(item.seconds) + " · " + (item.blob.size / 1048576).toFixed(1) + " MB · " +
+          item.name.split(".").pop().toUpperCase();
+        info.textContent = details;
+        player.addEventListener("loadedmetadata", function () {
+          info.textContent = details + " · " + player.videoWidth + "×" + player.videoHeight;
+        });
+        player.addEventListener("error", function () {
+          info.textContent = details + " · Hindi ma-play dito";
+        });
+
+        var actions = document.createElement("div");
+        actions.className = "video-actions";
+        actions.appendChild(makeButton("⬇ I-save sa phone", "save", function () {
+          downloadVideo(item, url);
+          setMessage("Sine-save na. Tingnan sa Files > Downloads. Kung wala, gamitin ang I-share.");
+        }));
+
+        var file = new File([item.blob], item.name, { type: item.blob.type });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          actions.appendChild(makeButton("I-share", "share", function () {
+            navigator.share({ files: [file] }).catch(function (error) {
+              if (error.name !== "AbortError") setMessage("Hindi na-share ang video. Subukan ang I-save sa phone.");
+            });
+          }));
+        }
+
+        actions.appendChild(makeButton("Burahin", "delete", async function () {
+          if (!window.confirm("Burahin ang video na ito sa app? Siguraduhing na-save mo na ito sa phone.")) return;
+          try {
+            await videoStore("readwrite", function (store) { return store.delete(item.id); });
+          } catch (error) {
+            setMessage("Hindi nabura ang video. Subukan ulit.");
+            return;
+          }
+          URL.revokeObjectURL(url);
+          card.remove();
+          videosPanel.hidden = !videoList.children.length;
+        }));
+
+        card.appendChild(player);
+        card.appendChild(info);
+        card.appendChild(actions);
+        videoList.insertBefore(card, videoList.firstChild);
+        videosPanel.hidden = false;
+        return card;
+      }
+
+      async function loadVideos() {
+        try {
+          (await videoStore("readonly", function (store) { return store.getAll(); })).forEach(showVideo);
+        } catch (error) {
+          setMessage("Hindi mabuksan ang listahan ng mga video sa browser na ito.");
+        }
+      }
+
+      function warnInAppBrowser() {
+        if (!/FBAN|FBAV|FB_IAB|Instagram|musical_ly|Bytedance|TikTok|; wv\)/i.test(navigator.userAgent)) return;
+        document.getElementById("openInChrome").href =
+          "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;end";
+        document.getElementById("browserWarning").hidden = false;
       }
 
       scriptInput.addEventListener("input", updatePrompt);
@@ -829,7 +1023,7 @@
         updatePace();
       });
       window.addEventListener("beforeunload", function (event) {
-        if (recorder && recorder.state === "recording") event.preventDefault();
+        if ((recorder && recorder.state === "recording") || videoList.querySelector("[data-unsaved]")) event.preventDefault();
       });
       document.addEventListener("visibilitychange", function () {
         if (!document.hidden && recorder && recorder.state === "recording") keepScreenOn();
@@ -839,6 +1033,8 @@
       try { savedPace = localStorage.getItem(PACE_KEY) || ""; } catch (error) { /* gamitin ang default */ }
       updatePrompt();
       setPace(savedPace || speedInput.value);
+      warnInAppBrowser();
+      loadVideos();
       document.getElementById("fontValue").value = fontInput.value;
       if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
         navigator.serviceWorker.register("./sw.js").catch(function () {
