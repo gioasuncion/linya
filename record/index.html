@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Basahin ang script habang nagre-record ng video.">
+  <title>Linya — Teleprompter</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101114;
+      --panel: #1b1d22;
+      --line: #30333b;
+      --text: #f5f5f7;
+      --muted: #a4a7b0;
+      --accent: #ff875a;
+      --red: #ff4d5e;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    button, input, textarea { font: inherit; }
+    button { color: inherit; }
+
+    .app {
+      width: min(100%, 560px);
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 18px 16px calc(18px + var(--safe-bottom));
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .brand-mark {
+      width: 10px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(160deg, #ff875a, #ffc45a);
+    }
+
+    h1 { margin: 0; font-size: 20px; letter-spacing: -.3px; }
+    .tagline { margin-left: auto; color: var(--muted); font-size: 12px; }
+
+    .script-panel, .settings {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      padding: 14px;
+    }
+
+    .panel-heading, .settings-heading, .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-heading { margin-bottom: 10px; }
+    .panel-heading strong, .settings-heading strong { font-size: 14px; }
+    .small-button, .icon-button {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #252830;
+      padding: 7px 10px;
+      cursor: pointer;
+    }
+
+    .small-button { color: var(--muted); font-size: 12px; }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 110px;
+      max-height: 190px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+      background: #121419;
+      color: var(--text);
+      padding: 12px;
+      line-height: 1.55;
+    }
+
+    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: #777b85; }
+
+    .script-actions { display: flex; gap: 8px; margin-top: 9px; }
+    .script-actions button { flex: 1; }
+
+    .delivery-guide {
+      margin-top: 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+
+    .delivery-guide summary { font-size: 13px; font-weight: 700; cursor: pointer; }
+    .delivery-guide p { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    .guide-list { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+    .guide-item { border-radius: 9px; background: #121419; padding: 8px 10px; font-size: 12px; }
+    .guide-item b { color: #ffc45a; }
+    .guide-item span { display: block; margin-top: 2px; color: var(--muted); }
+
+    .camera-frame {
+      position: relative;
+      width: 100%;
+      height: min(54vh, 500px);
+      min-height: 260px;
+      margin: 14px 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #08090b;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    video.back-camera { transform: none; }
+
+    .camera-placeholder {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      gap: 6px;
+      color: var(--muted);
+      text-align: center;
+      padding: 28px;
+      pointer-events: none;
+    }
+
+    .camera-placeholder b { color: var(--text); }
+
+    .prompt-overlay {
+      position: absolute;
+      top: 16%;
+      left: 7%;
+      width: 86%;
+      height: 37%;
+      overflow: hidden;
+      padding: 12px 14px;
+      border: 1px solid rgb(255 255 255 / 24%);
+      border-radius: 12px;
+      background: rgb(0 0 0 / 48%);
+      text-align: center;
+      text-shadow: 0 1px 3px #000;
+      pointer-events: none;
+    }
+
+    .prompt-overlay.empty { display: none; }
+
+    .prompt-text {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 23px;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+
+    .prompt-segment { margin: 0 0 14px; }
+    .prompt-cue {
+      display: block;
+      margin-bottom: 4px;
+      color: #ffd28b;
+      font-size: 12px;
+      font-weight: 750;
+      line-height: 1.3;
+    }
+    .prompt-line { white-space: pre-wrap; }
+
+    .recording-status {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgb(0 0 0 / 65%);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .recording-status.active { display: flex; }
+    .recording-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+
+    .settings { padding: 12px 14px; }
+    .settings-heading { margin-bottom: 8px; }
+    .range-row { display: grid; grid-template-columns: 58px 1fr 38px; align-items: center; gap: 10px; }
+    .range-row + .range-row { margin-top: 6px; }
+    .range-row label, .range-row output { color: var(--muted); font-size: 12px; }
+    .range-row output { text-align: right; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .control-row { margin-top: 12px; }
+    .control-row button { min-height: 46px; }
+    .icon-button { min-width: 46px; font-size: 18px; }
+
+    .primary, .record-button {
+      border: 0;
+      border-radius: 12px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .primary { background: #292c33; padding: 0 14px; }
+    .record-button {
+      flex: 1;
+      background: var(--red);
+      color: white;
+      font-size: 15px;
+    }
+
+    .record-button.recording { background: #353840; border: 1px solid var(--red); }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+
+    .notice {
+      margin: 11px 2px 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .notice b { color: var(--text); }
+    .message { min-height: 20px; margin: 8px 2px 0; color: #ffb6a1; font-size: 12px; }
+    .download-link { display: none; margin-top: 10px; text-align: center; }
+    .download-link.visible { display: block; }
+    .download-link a { color: #ffc45a; font-weight: 700; }
+
+    /* Habang nagre-record: buong screen ang camera, at nasa itaas ang script
+       para malapit sa lens ang tingin. */
+    body.is-recording { overflow: hidden; }
+    body.is-recording header,
+    body.is-recording .script-panel,
+    body.is-recording .settings,
+    body.is-recording .notice,
+    body.is-recording .message,
+    body.is-recording .download-link,
+    body.is-recording .icon-button { display: none; }
+    body.is-recording .camera-frame {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+    }
+    body.is-recording .recording-status { top: calc(10px + env(safe-area-inset-top, 0px)); }
+    body.is-recording .prompt-overlay {
+      top: calc(46px + env(safe-area-inset-top, 0px));
+      left: 4%;
+      width: 92%;
+      height: 36%;
+    }
+    body.is-recording .control-row {
+      position: fixed;
+      z-index: 11;
+      left: 16px;
+      right: 16px;
+      bottom: calc(18px + var(--safe-bottom));
+      margin: 0;
+    }
+    .tap-hint { display: none; }
+    body.is-recording .tap-hint {
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(76px + var(--safe-bottom));
+      text-align: center;
+      font-size: 12px;
+      text-shadow: 0 1px 3px #000;
+      pointer-events: none;
+    }
+
+    @media (max-height: 700px) {
+      .app { padding-top: 10px; }
+      header { margin-bottom: 10px; }
+      .camera-frame { height: 38vh; min-height: 190px; margin: 10px 0; }
+      .script-panel { padding: 10px; }
+      textarea { min-height: 72px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <span class="brand-mark" aria-hidden="true"></span>
+      <h1>Linya Teleprompter</h1>
+      <span class="tagline">Script + video recorder</span>
+    </header>
+
+    <section class="script-panel" aria-label="Script">
+      <div class="panel-heading">
+        <strong>Script mo</strong>
+        <button class="small-button" id="loadScript" type="button">Buksan ang .txt</button>
+        <input id="scriptFile" type="file" accept=".txt,text/plain" hidden>
+      </div>
+      <textarea id="scriptInput" placeholder="I-paste o isulat dito ang babasahin mo..." aria-label="Ilagay ang script"></textarea>
+      <div class="script-actions">
+        <button class="small-button" id="scrollToggle" type="button">▶ Simulan ang scroll</button>
+        <button class="small-button" id="resetScroll" type="button">↺ Balik sa simula</button>
+      </div>
+      <details class="delivery-guide">
+        <summary>Gabay sa pagbasa</summary>
+        <p id="guideSummary">Ilagay ang script para makakuha ng gabay sa tono at paghinto.</p>
+        <ul class="guide-list" id="guideList"></ul>
+      </details>
+    </section>
+
+    <section class="camera-frame" id="cameraFrame" aria-label="Camera at teleprompter">
+      <video id="preview" autoplay muted playsinline></video>
+      <div class="camera-placeholder" id="cameraPlaceholder">
+        <b>Handa ka na?</b>
+        <span>Pindutin ang camera para simulan.</span>
+      </div>
+      <div class="prompt-overlay empty" id="promptOverlay">
+        <div class="prompt-text" id="promptText"></div>
+      </div>
+      <div class="recording-status" id="recordingStatus" aria-live="polite">
+        <span class="recording-dot"></span>
+        <span id="recordingTime">00:00</span>
+      </div>
+      <div class="tap-hint" id="tapHint">I-tap ang screen para i-pause o ituloy ang script</div>
+    </section>
+
+    <section class="settings" aria-label="Teleprompter settings">
+      <div class="settings-heading"><strong>Ayusin ang pagbasa</strong></div>
+      <div class="range-row">
+        <label for="speed">Bilis</label>
+        <input id="speed" type="range" min="0" max="60" value="18">
+        <output id="speedValue">18</output>
+      </div>
+      <div class="range-row">
+        <label for="fontSize">Laki</label>
+        <input id="fontSize" type="range" min="18" max="38" value="23">
+        <output id="fontValue">23</output>
+      </div>
+    </section>
+
+    <div class="control-row">
+      <button class="icon-button" id="cameraButton" type="button" aria-label="Buksan ang camera" title="Buksan ang camera">📷</button>
+      <button class="icon-button" id="flipButton" type="button" aria-label="Palitan ang camera" title="Palitan ang camera" disabled>↻</button>
+      <button class="record-button" id="recordButton" type="button" disabled>●  Simulan ang recording</button>
+    </div>
+    <p class="message" id="message" role="status" aria-live="polite"></p>
+    <p class="notice"><b>Recording lang, hindi live.</b> Hindi kasama sa video ang script o mga button. Kusang mase-save ang video sa Downloads kapag inihinto mo.</p>
+    <div class="download-link" id="downloadArea"></div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var SCRIPT_KEY = "linya_teleprompter_script";
+      var video = document.getElementById("preview");
+      var placeholder = document.getElementById("cameraPlaceholder");
+      var scriptInput = document.getElementById("scriptInput");
+      var promptOverlay = document.getElementById("promptOverlay");
+      var promptText = document.getElementById("promptText");
+      var guideSummary = document.getElementById("guideSummary");
+      var guideList = document.getElementById("guideList");
+      var cameraButton = document.getElementById("cameraButton");
+      var flipButton = document.getElementById("flipButton");
+      var recordButton = document.getElementById("recordButton");
+      var scrollToggle = document.getElementById("scrollToggle");
+      var message = document.getElementById("message");
+      var recordingStatus = document.getElementById("recordingStatus");
+      var recordingTime = document.getElementById("recordingTime");
+      var downloadArea = document.getElementById("downloadArea");
+      var speedInput = document.getElementById("speed");
+      var fontInput = document.getElementById("fontSize");
+      var stream = null;
+      var recorder = null;
+      var chunks = [];
+      var facingMode = "user";
+      var isScrolling = false;
+      var scrollFrame = 0;
+      var lastFrameTime = 0;
+      var scrollPosition = 0;
+      var wakeLock = null;
+      var startedAt = 0;
+      var timer = 0;
+      var recordingUrl = "";
+
+      try {
+        scriptInput.value = localStorage.getItem(SCRIPT_KEY) || "";
+      } catch (error) {
+        message.textContent = "Hindi mabasa ang na-save na script sa browser na ito.";
+      }
+
+      function splitSentences(text) {
+        // May espasyo dapat pagkatapos ng tuldok, para hindi maputol ang "₱299.00".
+        return text.split(/(?<=[.!?…])\s+|\n+/)
+          .map(function (sentence) { return sentence.trim(); })
+          .filter(Boolean);
+      }
+
+      function analyzeSentence(sentence) {
+        var words = sentence.toLowerCase().split(/[^a-z0-9áéíóúñ]+/);
+        var happy = ["masaya", "tuwa", "natutuwa", "salamat", "panalo", "mahal", "gusto", "happy", "great", "love", "thank", "blessed"];
+        var sad = ["malungkot", "lungkot", "iyak", "luha", "miss", "paalam", "nawala", "nabigo", "sorry", "sad", "lonely", "hurt", "grief"];
+        var excited = ["grabe", "astig", "tara", "excited", "amazing", "incredible", "wow", "congrats", "congratulations", "sale", "free"];
+        var serious = ["mahalaga", "babala", "seryoso", "problema", "ingat", "dapat", "kailangan", "serious", "warning", "remember", "huwag"];
+        var hasWord = function (list) {
+          return list.some(function (word) { return words.indexOf(word) !== -1; });
+        };
+        if (hasWord(sad)) return { tone: "Malungkot", direction: "Dahan-dahan, mahina at may bigat." };
+        if (hasWord(happy)) return { tone: "Masaya", direction: "Ngumiti; gumamit ng magaan at mainit na tono." };
+        if (hasWord(excited) || /!/.test(sentence)) return { tone: "Excited", direction: "Masigla at may energy; idiin ang mahalagang salita." };
+        if (hasWord(serious)) return { tone: "Seryoso", direction: "Matatag at malinaw; huwag madaliin." };
+        if (/\?$/.test(sentence)) return { tone: "Nagtatanong", direction: "May kuryosidad; iangat nang bahagya ang tono sa dulo." };
+        return { tone: "Natural", direction: "Kalmado at parang nakikipagkuwentuhan." };
+      }
+
+      function pauseCue(sentence) {
+        if (/[.!?…]+$/.test(sentence)) return "Huminto nang sandali sa dulo.";
+        if (/,|;|:/.test(sentence)) return "Maikling hinto sa kuwit.";
+        return "Huminga muna bago ang susunod na linya.";
+      }
+
+      function appendPromptSegment(sentence, analysis, pause) {
+        var segment = document.createElement("div");
+        segment.className = "prompt-segment";
+        var cue = document.createElement("span");
+        cue.className = "prompt-cue";
+        cue.textContent = analysis.tone + " · " + pause;
+        var line = document.createElement("div");
+        line.className = "prompt-line";
+        line.textContent = sentence;
+        segment.appendChild(cue);
+        segment.appendChild(line);
+        promptText.appendChild(segment);
+      }
+
+      function updatePrompt() {
+        var sentences = splitSentences(scriptInput.value);
+        promptText.textContent = "";
+        guideList.textContent = "";
+        promptOverlay.classList.toggle("empty", !scriptInput.value.trim());
+
+        if (!sentences.length) {
+          guideSummary.textContent = "Ilagay ang script para makakuha ng gabay sa tono at paghinto.";
+        } else {
+          guideSummary.textContent = sentences.length + " linya ang sinuri. Gabay lang ito—ikaw pa rin ang mag-adjust sa tunay na ibig sabihin.";
+          sentences.forEach(function (sentence) {
+            var analysis = analyzeSentence(sentence);
+            var pause = pauseCue(sentence);
+            appendPromptSegment(sentence, analysis, pause);
+            var item = document.createElement("li");
+            item.className = "guide-item";
+            var label = document.createElement("b");
+            label.textContent = analysis.tone + ": ";
+            var words = document.createElement("span");
+            words.textContent = sentence;
+            var direction = document.createElement("span");
+            direction.textContent = analysis.direction + " " + pause;
+            item.appendChild(label);
+            item.appendChild(words);
+            item.appendChild(direction);
+            guideList.appendChild(item);
+          });
+        }
+        try {
+          localStorage.setItem(SCRIPT_KEY, scriptInput.value);
+        } catch (error) {
+          message.textContent = "Hindi ma-save ang script. Mananatili ito habang bukas ang app.";
+        }
+      }
+
+      function formatTime(seconds) {
+        var minutes = Math.floor(seconds / 60);
+        var remaining = seconds % 60;
+        return String(minutes).padStart(2, "0") + ":" + String(remaining).padStart(2, "0");
+      }
+
+      function setMessage(text) {
+        message.textContent = text;
+      }
+
+      function startScroll() {
+        if (!scriptInput.value.trim()) {
+          setMessage("Ilagay muna ang script bago simulan ang scroll.");
+          return;
+        }
+        cancelAnimationFrame(scrollFrame);
+        if (promptOverlay.scrollTop + promptOverlay.clientHeight >= promptOverlay.scrollHeight - 1) resetScroll();
+        isScrolling = true;
+        scrollToggle.textContent = "Ⅱ I-pause ang scroll";
+        lastFrameTime = 0;
+        scrollFrame = requestAnimationFrame(scrollStep);
+      }
+
+      function stopScroll() {
+        isScrolling = false;
+        scrollToggle.textContent = "▶ Simulan ang scroll";
+        cancelAnimationFrame(scrollFrame);
+      }
+
+      function resetScroll() {
+        scrollPosition = 0;
+        promptOverlay.scrollTop = 0;
+      }
+
+      function scrollStep(timestamp) {
+        if (!isScrolling) return;
+        if (lastFrameTime) {
+          // Hiwalay na bilang: nira-round ng browser ang scrollTop, kaya nawawala ang maliliit na usad.
+          scrollPosition += (timestamp - lastFrameTime) * Number(speedInput.value) / 1000;
+          promptOverlay.scrollTop = scrollPosition;
+        }
+        lastFrameTime = timestamp;
+        if (promptOverlay.scrollTop + promptOverlay.clientHeight >= promptOverlay.scrollHeight - 1) {
+          stopScroll();
+          return;
+        }
+        scrollFrame = requestAnimationFrame(scrollStep);
+      }
+
+      async function openCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setMessage("Hindi suportado ang camera rito. Buksan ang app sa Chrome gamit ang HTTPS.");
+          return;
+        }
+        cameraButton.disabled = true;
+        setMessage("Humihingi ng pahintulot sa camera at mikropono...");
+        // Isara muna ang luma: maraming Android phone ang hindi kayang magbukas ng dalawang camera.
+        closeCamera();
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+            video: {
+              facingMode: facingMode,
+              width: { ideal: 1920 },
+              height: { ideal: 1080 },
+              frameRate: { ideal: 30 }
+            }
+          });
+          video.srcObject = stream;
+          video.classList.toggle("back-camera", facingMode === "environment");
+          placeholder.hidden = true;
+          flipButton.disabled = false;
+          recordButton.disabled = false;
+          cameraButton.textContent = "✓";
+          cameraButton.setAttribute("aria-label", "Camera ay bukas");
+          setMessage("");
+          return true;
+        } catch (error) {
+          setMessage(error.name === "NotAllowedError"
+            ? "Kailangan payagan ang camera at mikropono sa settings ng browser."
+            : "Hindi mabuksan ang camera. Suriin ang pahintulot at subukan muli.");
+          return false;
+        } finally {
+          cameraButton.disabled = false;
+        }
+      }
+
+      function closeCamera() {
+        if (stream) stream.getTracks().forEach(function (track) { track.stop(); });
+        stream = null;
+        video.srcObject = null;
+        placeholder.hidden = false;
+        flipButton.disabled = true;
+        recordButton.disabled = true;
+        cameraButton.textContent = "📷";
+        cameraButton.setAttribute("aria-label", "Buksan ang camera");
+      }
+
+      async function flipCamera() {
+        var previous = facingMode;
+        facingMode = previous === "user" ? "environment" : "user";
+        if (await openCamera()) return;
+        facingMode = previous;
+        if (await openCamera()) setMessage("Hindi mabuksan ang kabilang camera, kaya ibinalik ang dati.");
+      }
+
+      // H.264 muna, dahil ito ang tinatanggap ng karamihan ng gallery, editor at social app.
+      function chooseMimeType() {
+        if (!MediaRecorder.isTypeSupported) return "";
+        return [
+          "video/mp4;codecs=avc1.640028,mp4a.40.2",
+          "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+          "video/mp4;codecs=avc1.42E01E,opus",
+          "video/webm;codecs=vp8,opus",
+          "video/webm",
+          "video/mp4"
+        ].find(function (type) { return MediaRecorder.isTypeSupported(type); }) || "";
+      }
+
+      // Pinipigilang mamatay ang screen habang nagbabasa.
+      async function keepScreenOn() {
+        if (!navigator.wakeLock) return;
+        try {
+          var lock = await navigator.wakeLock.request("screen");
+          if (recorder && recorder.state === "recording") wakeLock = lock;
+          else lock.release();
+        } catch (error) { /* hal. naka-battery saver; tuloy pa rin ang recording */ }
+      }
+
+      function startRecording() {
+        if (!stream) return;
+        if (!window.MediaRecorder) {
+          setMessage("Hindi suportado ang video recording ng browser na ito. Subukan ang Chrome sa Android.");
+          return;
+        }
+        try {
+          var mimeType = chooseMimeType();
+          var options = { videoBitsPerSecond: 8000000, audioBitsPerSecond: 128000 };
+          if (mimeType) options.mimeType = mimeType;
+          recorder = new MediaRecorder(stream, options);
+          chunks = [];
+          recorder.ondataavailable = function (event) {
+            if (event.data && event.data.size) chunks.push(event.data);
+          };
+          recorder.onerror = function () {
+            setMessage("Nagkaroon ng problema habang nagre-record. Subukan ulit.");
+          };
+          recorder.onstop = finishRecording;
+          recorder.start(1000);
+          startedAt = Date.now();
+          recordingTime.textContent = "00:00";
+          document.body.classList.add("is-recording");
+          keepScreenOn();
+          recordingStatus.classList.add("active");
+          recordButton.textContent = "■  Ihinto ang recording";
+          recordButton.classList.add("recording");
+          cameraButton.disabled = true;
+          flipButton.disabled = true;
+          timer = window.setInterval(function () {
+            recordingTime.textContent = formatTime(Math.floor((Date.now() - startedAt) / 1000));
+          }, 500);
+          resetScroll();
+          if (scriptInput.value.trim()) startScroll();
+          setMessage("");
+        } catch (error) {
+          setMessage("Hindi masimulan ang recording. Subukan muli sa Chrome.");
+        }
+      }
+
+      function stopRecording() {
+        if (!recorder || recorder.state === "inactive") return;
+        recorder.stop();
+      }
+
+      // Tumatakbo rin ito kapag kusang huminto ang recorder (hal. kinuha ng ibang app ang camera).
+      function finishRecording() {
+        window.clearInterval(timer);
+        stopScroll();
+        if (wakeLock) wakeLock.release();
+        wakeLock = null;
+        document.body.classList.remove("is-recording");
+        recordingStatus.classList.remove("active");
+        recordButton.textContent = "●  Simulan ang recording";
+        recordButton.classList.remove("recording");
+        cameraButton.disabled = false;
+        if (stream && stream.getTracks().every(function (track) { return track.readyState === "live"; })) {
+          flipButton.disabled = false;
+        } else {
+          closeCamera();
+        }
+        saveRecording();
+      }
+
+      function saveRecording() {
+        if (!chunks.length) {
+          setMessage("Walang video na na-save. Subukan ulit.");
+          return;
+        }
+        var type = recorder.mimeType || "video/webm";
+        var extension = type.indexOf("mp4") !== -1 ? "mp4" : "webm";
+        var blob = new Blob(chunks, { type: type });
+        if (recordingUrl) URL.revokeObjectURL(recordingUrl);
+        recordingUrl = URL.createObjectURL(blob);
+        var fileName = "linya-recording-" + new Date().toISOString().replace(/[:.]/g, "-") + "." + extension;
+        downloadArea.innerHTML = "";
+        var link = document.createElement("a");
+        link.href = recordingUrl;
+        link.download = fileName;
+        link.textContent = "I-save ulit ang video";
+        downloadArea.appendChild(link);
+        downloadArea.classList.add("visible");
+        link.click();
+        setMessage("Tapos na ang recording. Hanapin ang video sa Downloads ng phone. Kung wala roon, pindutin ang link sa ibaba bago mag-record ulit.");
+      }
+
+      scriptInput.addEventListener("input", updatePrompt);
+      cameraButton.addEventListener("click", openCamera);
+      flipButton.addEventListener("click", flipCamera);
+      scrollToggle.addEventListener("click", function () {
+        if (isScrolling) stopScroll();
+        else startScroll();
+      });
+      document.getElementById("resetScroll").addEventListener("click", function () {
+        stopScroll();
+        resetScroll();
+      });
+      document.getElementById("loadScript").addEventListener("click", function () {
+        document.getElementById("scriptFile").click();
+      });
+      document.getElementById("scriptFile").addEventListener("change", function (event) {
+        var file = event.target.files && event.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          scriptInput.value = String(reader.result || "");
+          updatePrompt();
+          setMessage("");
+        };
+        reader.onerror = function () { setMessage("Hindi mabasa ang napiling script file."); };
+        reader.readAsText(file);
+        event.target.value = "";
+      });
+      document.getElementById("cameraFrame").addEventListener("click", function () {
+        if (!document.body.classList.contains("is-recording") || !scriptInput.value.trim()) return;
+        if (isScrolling) stopScroll();
+        else startScroll();
+      });
+      recordButton.addEventListener("click", function () {
+        if (recorder && recorder.state === "recording") stopRecording();
+        else startRecording();
+      });
+      speedInput.addEventListener("input", function () {
+        document.getElementById("speedValue").value = speedInput.value;
+      });
+      fontInput.addEventListener("input", function () {
+        var size = Number(fontInput.value);
+        promptText.style.fontSize = size + "px";
+        document.getElementById("fontValue").value = size;
+      });
+      window.addEventListener("beforeunload", function (event) {
+        if (recorder && recorder.state === "recording") event.preventDefault();
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && recorder && recorder.state === "recording") keepScreenOn();
+      });
+
+      updatePrompt();
+      document.getElementById("speedValue").value = speedInput.value;
+      document.getElementById("fontValue").value = fontInput.value;
+      if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+        navigator.serviceWorker.register("./sw.js").catch(function () {
+          setMessage("Hindi gagana ang app nang offline, pero magagamit mo pa rin ito online.");
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
